@@ -60,6 +60,10 @@ describe("repeating tasks", () => {
     expect(nextDue("2026-11-13", "weekly", TODAY)).toBe("2026-11-20");
     expect(nextDue("2026-10-19", "weekly", TODAY)).toBe("2026-11-16");
   });
+  it("every 2 weeks steps 14 days, skipping missed turns", () => {
+    expect(nextDue("2026-11-08", "biweekly", TODAY)).toBe("2026-11-22");
+    expect(nextDue("2026-10-25", "biweekly", TODAY)).toBe("2026-11-22");
+  });
   it("daily and monthly", () => {
     expect(nextDue("2026-11-12", "daily", TODAY)).toBe("2026-11-13");
     expect(nextDue("2026-10-31", "monthly", TODAY)).toBe("2026-11-30");

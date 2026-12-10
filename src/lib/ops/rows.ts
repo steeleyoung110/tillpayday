@@ -5,11 +5,12 @@
 
 import type { ExpenseCategory } from "@/lib/property/rows";
 
-export type OpsRepeat = "daily" | "weekly" | "monthly";
+export type OpsRepeat = "daily" | "weekly" | "biweekly" | "monthly";
 
 export const REPEAT_LABELS: Record<OpsRepeat, string> = {
   daily: "Daily",
   weekly: "Weekly",
+  biweekly: "Every 2 weeks",
   monthly: "Monthly",
 };
 
