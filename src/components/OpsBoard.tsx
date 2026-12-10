@@ -1331,6 +1331,7 @@ function TaskForm({
             <option value="">Doesn&apos;t repeat</option>
             <option value="daily">Daily</option>
             <option value="weekly">Weekly</option>
+            <option value="biweekly">Every 2 weeks</option>
             <option value="monthly">Monthly</option>
           </select>
         </label>

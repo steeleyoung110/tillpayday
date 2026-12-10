@@ -121,6 +121,7 @@ export function nextDue(due: string, repeat: OpsRepeat, today: string): string {
   for (let guard = 0; guard < 2000; guard += 1) {
     if (repeat === "daily") n = addDays(n, 1);
     else if (repeat === "weekly") n = addDays(n, 7);
+    else if (repeat === "biweekly") n = addDays(n, 14);
     else {
       k += 1;
       n = addMonths(due, k, day);

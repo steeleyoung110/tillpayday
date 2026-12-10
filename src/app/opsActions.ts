@@ -35,7 +35,7 @@ function money(form: FormData, key: string): number {
   const n = Number(String(form.get(key) ?? "").replace(/[$,\s]/g, ""));
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0;
 }
-const REPEATS: OpsRepeat[] = ["daily", "weekly", "monthly"];
+const REPEATS: OpsRepeat[] = ["daily", "weekly", "biweekly", "monthly"];
 const EXPENSE_CATEGORIES = ["repairs", "maintenance", "capex", "taxes", "insurance", "utilities", "hoa", "management", "legal", "supplies", "travel", "other"];
 const FREQUENCIES: RentFrequency[] = ["weekly", "biweekly", "monthly"];
 
