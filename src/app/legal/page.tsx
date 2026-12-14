@@ -81,7 +81,13 @@ export default function AboutLegalPage() {
           </section>
           <section>
             <h2 className="font-bold text-white">Questions?</h2>
-            <p className="mt-1 leading-relaxed">Contact us at [contact email].</p>
+            <p className="mt-1 leading-relaxed">
+              Email{" "}
+              <a href="mailto:steele.young110@gmail.com" className="text-emerald-300 hover:text-emerald-200">
+                steele.young110@gmail.com
+              </a>
+              .
+            </p>
           </section>
         </div>
       </div>
