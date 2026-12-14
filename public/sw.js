@@ -7,7 +7,7 @@
  *  - hashed static assets (/_next/static) and icons: cache-first, since their
  *    URLs are content-addressed and immutable.
  */
-const CACHE = "lodgebook-v3";
+const CACHE = "lodgebook-v4";
 /** Last-seen HTML per screen, kept apart from immutable assets. */
 const PAGES = "lodgebook-pages-v1";
 const PRECACHE = ["/offline.html", "/icons/icon-192.png"];
