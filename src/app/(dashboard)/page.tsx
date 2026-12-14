@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/AppShellServer";
 import { LegalFooter } from "@/components/LegalFooter";
+import { InboxCard } from "@/components/tickets/InboxCard";
 import { LazyPropertyCashFlowChart } from "@/components/lazy/LazyCharts";
 import {
   CategoryBreakdown,
@@ -89,6 +90,7 @@ export default async function PortfolioPage({
   return (
     <AppShell active="dashboard">
       <div className="mx-auto max-w-screen-2xl space-y-6 px-6 pt-6 2xl:px-10">
+        <InboxCard />
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold text-white">All properties</h1>

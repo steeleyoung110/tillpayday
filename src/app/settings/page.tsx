@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { signOut } from "@/app/actions";
 import { AppShell } from "@/components/AppShellServer";
 import { LegalFooter } from "@/components/LegalFooter";
+import { ROLE_HEADER } from "@/lib/roles";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,6 +17,7 @@ export default async function SettingsPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
+  const isOwner = (await headers()).get(ROLE_HEADER) === "owner";
   const name =
     (user.user_metadata?.full_name as string | undefined) ?? null;
 
@@ -38,6 +41,19 @@ export default async function SettingsPage() {
             </button>
           </form>
         </section>
+
+        {isOwner && (
+          <Link
+            href="/people"
+            className="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900 p-5 transition hover:border-slate-600"
+          >
+            <span>
+              <span className="block text-sm font-semibold text-white">👥 People</span>
+              <span className="mt-1 block text-sm text-slate-400">Members, roles and invites</span>
+            </span>
+            <span className="text-slate-400" aria-hidden>→</span>
+          </Link>
+        )}
 
         <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
           <h2 className="text-sm font-semibold text-white">About & legal</h2>

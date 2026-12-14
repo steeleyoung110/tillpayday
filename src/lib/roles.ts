@@ -59,7 +59,7 @@ export function homeFor(role: Role | null | undefined): string {
 /**
  * Where a signed-in person must be sent instead of `path`, or null if they
  * may stay. Portal roles are confined to /portal (plus public pages); only
- * the owner may open /people; nobody else lands in /portal.
+ * the owner may open /people and /tickets; nobody else lands in /portal.
  */
 export function redirectFor(role: Role | null | undefined, path: string): string | null {
   if (path.startsWith("/login")) return homeFor(role);
@@ -67,8 +67,8 @@ export function redirectFor(role: Role | null | undefined, path: string): string
   const inPortal = path === "/portal" || path.startsWith("/portal/");
   if (isPortalRole(role)) return inPortal ? null : "/portal";
   if (inPortal) return "/";
-  const inPeople = path === "/people" || path.startsWith("/people/");
-  if (inPeople && role !== "owner") return "/";
+  const ownerOnly = ["/people", "/tickets"].some((p) => path === p || path.startsWith(`${p}/`));
+  if (ownerOnly && role !== "owner") return "/";
   return null;
 }
 

@@ -1,15 +1,18 @@
 import { headers } from "next/headers";
 import { AppShellFrame, type NavKey } from "@/components/AppShell";
 import { ROLE_HEADER } from "@/lib/roles";
+import { ownerInboxCount } from "@/lib/ticketInbox";
 
 /**
- * Server pages' shell: shows People only to the owner. The proxy stamps the
- * signed-in role on every request (overwriting anything the browser sent).
+ * Server pages' shell: shows Requests (with its unread badge) and People only
+ * to the owner. The proxy stamps the signed-in role on every request
+ * (overwriting anything the browser sent).
  */
 export async function AppShell({ active, children }: { active: NavKey; children: React.ReactNode }) {
   const isOwner = (await headers()).get(ROLE_HEADER) === "owner";
+  const inboxCount = isOwner ? await ownerInboxCount() : 0;
   return (
-    <AppShellFrame active={active} showPeople={isOwner}>
+    <AppShellFrame active={active} showPeople={isOwner} inboxCount={inboxCount}>
       {children}
     </AppShellFrame>
   );

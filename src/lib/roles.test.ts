@@ -29,7 +29,7 @@ describe("where people land", () => {
 });
 
 describe("redirectFor — the role-aware shell", () => {
-  const ownerScreens = ["/", "/board", "/board/rent", "/properties", "/properties/abc", "/stocks", "/stocks/dividends", "/report", "/settings", "/people"];
+  const ownerScreens = ["/", "/board", "/board/rent", "/properties", "/properties/abc", "/stocks", "/stocks/dividends", "/report", "/settings", "/people", "/tickets", "/tickets/abc"];
 
   for (const role of ["tenant", "board", "committee"] as const) {
     it(`${role}: every owner screen bounces to /portal`, () => {
@@ -52,13 +52,18 @@ describe("redirectFor — the role-aware shell", () => {
   it("owner: everything but the portal; /people allowed", () => {
     expect(redirectFor("owner", "/")).toBeNull();
     expect(redirectFor("owner", "/people")).toBeNull();
+    expect(redirectFor("owner", "/tickets")).toBeNull();
+    expect(redirectFor("owner", "/tickets/abc")).toBeNull();
     expect(redirectFor("owner", "/portal")).toBe("/");
+    expect(redirectFor("owner", "/portal/tickets/abc")).toBe("/");
   });
 
   it("legacy personal accounts (no role): their own app, never /people or /portal", () => {
     expect(redirectFor(null, "/")).toBeNull();
     expect(redirectFor(null, "/properties")).toBeNull();
     expect(redirectFor(null, "/people")).toBe("/");
+    expect(redirectFor(null, "/tickets")).toBe("/");
+    expect(redirectFor(null, "/ticketsx")).toBeNull();
     expect(redirectFor(null, "/portal")).toBe("/");
   });
 

@@ -9,11 +9,12 @@ import { Wordmark } from "@/components/Wordmark";
  * desktop, bottom tab bar on mobile.
  */
 
-export type NavKey = "dashboard" | "board" | "properties" | "stocks" | "people" | "settings";
+export type NavKey = "dashboard" | "board" | "requests" | "properties" | "stocks" | "people" | "settings";
 
 const ITEMS: { key: NavKey; href: string; label: string; icon: string }[] = [
   { key: "dashboard", href: "/", label: "Dashboard", icon: "📊" },
   { key: "board", href: "/board", label: "Board", icon: "📋" },
+  { key: "requests", href: "/tickets", label: "Requests", icon: "📨" },
   { key: "properties", href: "/properties", label: "Properties", icon: "🏠" },
   { key: "stocks", href: "/stocks", label: "Stocks", icon: "📈" },
   { key: "people", href: "/people", label: "People", icon: "👥" },
@@ -27,13 +28,25 @@ const ITEMS: { key: NavKey; href: string; label: string; icon: string }[] = [
 export function AppShellFrame({
   active,
   showPeople = false,
+  inboxCount = 0,
   children,
 }: {
   active: NavKey;
+  /** Owner-only items: Requests and People. */
   showPeople?: boolean;
+  /** Unread requests, shown as a badge on Requests. */
+  inboxCount?: number;
   children: React.ReactNode;
 }) {
-  const items = ITEMS.filter((i) => i.key !== "people" || showPeople);
+  const items = ITEMS.filter((i) => (i.key !== "people" && i.key !== "requests") || showPeople);
+  // Seven tabs don't fit a phone: People lives under Settings there.
+  const mobileItems = items.filter((i) => i.key !== "people");
+  const badge = (key: NavKey, cls: string) =>
+    key === "requests" && inboxCount > 0 ? (
+      <span className={`rounded-full bg-red-500 px-1.5 text-[10px] font-bold leading-4 text-white ${cls}`} aria-label={`${inboxCount} unread`}>
+        {inboxCount > 99 ? "99+" : inboxCount}
+      </span>
+    ) : null;
   return (
     <div className="min-h-screen bg-slate-950">
       {/* Hidden until focused: lets keyboard users jump the nav. */}
@@ -62,6 +75,7 @@ export function AppShellFrame({
             >
               <span aria-hidden>{item.icon}</span>
               {item.label}
+              {badge(item.key, "ml-auto")}
             </NavLink>
           ))}
         </nav>
@@ -85,18 +99,19 @@ export function AppShellFrame({
         className="fixed inset-x-0 bottom-0 z-40 flex border-t border-slate-800 bg-slate-900/95 backdrop-blur md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        {items.map((item) => (
+        {mobileItems.map((item) => (
           <NavLink
             key={item.key}
             href={item.href}
             active={active === item.key}
-            className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold transition ${
+            className={`relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold transition ${
               active === item.key ? "text-gold-300" : "text-slate-400"
             }`}
           >
             <span className="text-lg" aria-hidden>
               {item.icon}
             </span>
+            {badge(item.key, "absolute left-1/2 top-1 ml-2")}
             {item.label}
           </NavLink>
         ))}

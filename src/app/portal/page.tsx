@@ -1,62 +1,82 @@
-import { redirect } from "next/navigation";
-import { signOut } from "@/app/actions";
-import { LegalFooter } from "@/components/LegalFooter";
-import { Wordmark } from "@/components/Wordmark";
-import { ROLE_LABELS, isPortalRole, isRole } from "@/lib/roles";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createClient } from "@/lib/supabase/server";
+import Link from "next/link";
+import { PortalFrame } from "@/components/tickets/PortalFrame";
+import { MetaChips } from "@/components/tickets/TicketBits";
+import { portalSession } from "@/lib/portalSession";
+import { ROLE_LABELS } from "@/lib/roles";
+import { OPEN_STATUSES, ago, type TicketRow } from "@/lib/tickets";
 
 /**
- * The portal: where board, committee, and tenant accounts live. Its own
- * minimal layout — no owner navigation, no owner data. Tickets arrive in 13C.
+ * The portal home for board, committee, and tenant accounts: their requests
+ * (RLS decides which — a tenant's own; an association's shared list for its
+ * board and committee) and a big button to open a new one.
  */
 export default async function PortalPage() {
-  if (!isSupabaseConfigured()) redirect("/login");
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-
-  const { data: roleRow } = await supabase
-    .from("user_roles")
-    .select("role, org")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  const role = isRole(roleRow?.role) ? roleRow.role : null;
-  if (!isPortalRole(role)) redirect("/");
-
+  const { supabase, user, role, org } = await portalSession();
+  const { data } = await supabase
+    .from("tickets")
+    .select("id, title, category, urgency, status, author_name, created_by, last_activity_at, last_activity_by")
+    .order("last_activity_at", { ascending: false })
+    .limit(200);
+  const tickets = (data ?? []) as Pick<TicketRow, "id" | "title" | "category" | "urgency" | "status" | "author_name" | "created_by" | "last_activity_at" | "last_activity_by">[];
+  const open = tickets.filter((t) => OPEN_STATUSES.includes(t.status));
+  const done = tickets.filter((t) => !OPEN_STATUSES.includes(t.status));
   const name = (user.user_metadata?.full_name as string | undefined) ?? null;
-  const who = [ROLE_LABELS[role!], roleRow?.org].filter(Boolean).join(" · ");
+  const who = [ROLE_LABELS[role], org].filter(Boolean).join(" · ");
+  const now = new Date();
+  const shared = role !== "tenant";
+
+  const list = (rows: typeof tickets) => (
+    <ul className="space-y-2">
+      {rows.map((t) => (
+        <li key={t.id}>
+          <Link href={`/portal/tickets/${t.id}`} className="block rounded-2xl border border-slate-800 bg-slate-900 p-4 transition hover:border-slate-600">
+            <div className="flex items-start justify-between gap-3">
+              <p className="font-semibold text-white">{t.title}</p>
+              {t.last_activity_by !== user.id && OPEN_STATUSES.includes(t.status) && (
+                <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-gold-400" aria-label="New reply" />
+              )}
+            </div>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <MetaChips category={t.category} urgency={t.urgency} status={t.status} />
+              <span className="text-xs text-slate-400">
+                {shared ? `${t.created_by === user.id ? "You" : t.author_name} · ${ago(t.last_activity_at, now)}` : ago(t.last_activity_at, now)}
+              </span>
+            </div>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
-    <main className="flex min-h-screen flex-col bg-slate-950">
-      <header className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
-        <Wordmark className="text-lg" />
-        <form action={signOut}>
-          <button type="submit" className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm font-semibold text-slate-300 transition hover:border-slate-500">
-            Sign out
-          </button>
-        </form>
-      </header>
-
-      <div className="mx-auto w-full max-w-md flex-1 space-y-4 px-4 pt-6">
+    <PortalFrame>
+      <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-white">{name ? `Hi, ${name.split(" ")[0]}` : "Welcome"}</h1>
           <p className="mt-1 text-sm text-slate-400">{`Signed in as ${who}`}</p>
         </div>
 
-        <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-          <h2 className="font-semibold text-white">Requests &amp; issues</h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-300">
-            {role === "tenant"
-              ? "Soon you'll be able to report maintenance issues and ask questions here, and follow every reply."
-              : "Soon you'll be able to raise and follow your association's maintenance items, financial questions, and ideas here."}
-          </p>
-          <p className="mt-3 text-xs text-slate-400">Coming in the next update.</p>
+        <Link href="/portal/new" className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-4 py-4 text-base font-bold text-slate-950 transition hover:bg-emerald-400">
+          <span aria-hidden>＋</span>
+          {role === "tenant" ? "Report an issue or ask a question" : "Raise an item"}
+        </Link>
+
+        <section className="space-y-3">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">{shared ? `Open items${org ? ` · ${org}` : ""}` : "Your open requests"}</h2>
+          {open.length ? list(open) : (
+            <p className="rounded-2xl border border-dashed border-slate-700 p-5 text-center text-sm text-slate-400">
+              {tickets.length ? "Nothing open right now." : role === "tenant" ? "No requests yet. Anything broken or on your mind? Tap the button above." : "No items yet. Raise the first one above."}
+            </p>
+          )}
         </section>
+
+        {done.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Resolved &amp; closed</h2>
+            {list(done)}
+          </section>
+        )}
       </div>
-      <LegalFooter />
-    </main>
+    </PortalFrame>
   );
 }
