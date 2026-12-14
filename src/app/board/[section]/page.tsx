@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { AppShell } from "@/components/AppShell";
+import { AppShell } from "@/components/AppShellServer";
 import { OpsBoard } from "@/components/OpsBoard";
 import { loadBoard } from "../load";
 

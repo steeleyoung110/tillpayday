@@ -15,7 +15,9 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
     const { error } = await supabase.auth.verifyOtp({ type, token_hash });
     if (!error) {
-      return NextResponse.redirect(new URL("/", request.url));
+      // Invite set-up and password resets both end with choosing a password.
+      const toWelcome = type === "signup" || type === "invite" || type === "recovery" || type === "email";
+      return NextResponse.redirect(new URL(toWelcome ? "/welcome" : "/", request.url));
     }
   }
 

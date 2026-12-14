@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from "./config";
+import { ROLE_HEADER, isPublicPath, isRole, redirectFor, type Role } from "@/lib/roles";
 
 /**
  * Refreshes the Supabase auth session on every request and gates protected
@@ -56,10 +57,15 @@ export async function updateSession(request: NextRequest) {
   }
 
   const path = request.nextUrl.pathname;
-  const isPublic =
-    path.startsWith("/login") ||
-    path.startsWith("/auth") ||
-    path.startsWith("/legal"); // About & Legal pages are public
+  const isPublic = isPublicPath(path);
+
+  const clearAuthCookies = (res: NextResponse) => {
+    for (const c of request.cookies.getAll()) {
+      if (c.name.startsWith("sb-") && c.name.includes("-auth-token")) {
+        res.cookies.delete(c.name);
+      }
+    }
+  };
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
@@ -69,21 +75,42 @@ export async function updateSession(request: NextRequest) {
     // request, so clear them on the way out. Otherwise the user bounces
     // between a skeleton and the login page with no way to recover but
     // clearing site data by hand.
-    if (sessionBroken) {
-      for (const c of request.cookies.getAll()) {
-        if (c.name.startsWith("sb-") && c.name.includes("-auth-token")) {
-          redirect.cookies.delete(c.name);
-        }
-      }
-    }
+    if (sessionBroken) clearAuthCookies(redirect);
     return redirect;
   }
 
-  if (user && path.startsWith("/login")) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/";
-    return NextResponse.redirect(url);
+  // Role-aware shell (13B). RLS is the real wall; this keeps portal roles
+  // from ever landing on the owner's screens, even as empty shells.
+  let role: Role | null = null;
+  if (user) {
+    const { data: roleRow } = await supabase
+      .from("user_roles")
+      .select("role, disabled_at")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (roleRow?.disabled_at) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      url.search = `?error=${encodeURIComponent("Your Lodgebook access has been removed.")}`;
+      const out = NextResponse.redirect(url);
+      clearAuthCookies(out);
+      return out;
+    }
+    role = isRole(roleRow?.role) ? roleRow.role : null;
+
+    const target = redirectFor(role, path);
+    if (target && target !== path) {
+      const url = request.nextUrl.clone();
+      url.pathname = target;
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
   }
 
-  return supabaseResponse;
+  // Hand the role to server components on the forwarded request. Always
+  // overwrite: whatever the browser sent under this name is discarded.
+  request.headers.set(ROLE_HEADER, role ?? "");
+  const forwarded = NextResponse.next({ request });
+  for (const c of supabaseResponse.cookies.getAll()) forwarded.cookies.set(c);
+  return forwarded;
 }

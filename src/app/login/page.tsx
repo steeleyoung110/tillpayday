@@ -1,4 +1,7 @@
-import { signIn, signInWithGoogle, signUp } from "@/app/actions";
+import Link from "next/link";
+import { signIn, signInWithGoogle } from "@/app/actions";
+import { sendPasswordReset } from "@/app/peopleActions";
+import { SetupLinkForwarder } from "@/components/SetupLinkForwarder";
 import { GOOGLE_SIGN_IN_ENABLED } from "@/lib/features";
 import { LegalFooter } from "@/components/LegalFooter";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -8,9 +11,9 @@ import { Wordmark } from "@/components/Wordmark";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; message?: string }>;
+  searchParams: Promise<{ error?: string; message?: string; forgot?: string }>;
 }) {
-  const { error, message } = await searchParams;
+  const { error, message, forgot } = await searchParams;
 
   if (!isSupabaseConfigured()) {
     return <SetupNotice />;
@@ -18,6 +21,7 @@ export default async function LoginPage({
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-slate-950 p-6">
+      <SetupLinkForwarder />
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <h1 className="text-3xl">
@@ -40,19 +44,6 @@ export default async function LoginPage({
         )}
 
         <form className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-6">
-          <div>
-            <label htmlFor="name" className="mb-1 block text-sm text-slate-300">
-              Name <span className="text-slate-400">(for sign-up)</span>
-            </label>
-            <input
-              id="name"
-              name="name"
-              type="text"
-              autoComplete="name"
-              placeholder="What should we call you?"
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-white outline-none focus:border-emerald-400"
-            />
-          </div>
           <div>
             <label htmlFor="email" className="mb-1 block text-sm text-slate-300">
               Email
@@ -80,21 +71,49 @@ export default async function LoginPage({
               className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-white outline-none focus:border-emerald-400"
             />
           </div>
-          <div className="flex gap-3 pt-2">
+          <div className="pt-2">
             <button
               formAction={signIn}
-              className="flex-1 rounded-lg bg-emerald-500 px-4 py-2 font-semibold text-slate-950 transition hover:bg-emerald-400"
+              className="w-full rounded-lg bg-emerald-500 px-4 py-2 font-semibold text-slate-950 transition hover:bg-emerald-400"
             >
               Sign in
             </button>
-            <button
-              formAction={signUp}
-              className="flex-1 rounded-lg border border-slate-600 px-4 py-2 font-semibold text-slate-200 transition hover:border-slate-400"
-            >
-              Sign up
-            </button>
           </div>
+          <p className="text-center text-sm">
+            <Link href="/login?forgot=1" className="text-slate-400 transition hover:text-slate-200">
+              Forgot your password?
+            </Link>
+          </p>
         </form>
+
+        {forgot && (
+          <form
+            action={sendPasswordReset}
+            className="mt-4 space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-6"
+          >
+            <label htmlFor="reset-email" className="block text-sm text-slate-300">
+              We&apos;ll email you a link to set a new password.
+            </label>
+            <input
+              id="reset-email"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-white outline-none focus:border-emerald-400"
+            />
+            <button className="w-full rounded-lg border border-slate-600 px-4 py-2 font-semibold text-slate-200 transition hover:border-slate-400">
+              Email me a link
+            </button>
+          </form>
+        )}
+
+        <p className="mt-4 text-center text-sm text-slate-400">
+          {"New here? Lodgebook is invite-only — "}
+          <Link href="/request-access" className="text-emerald-300 hover:text-emerald-200">
+            request access
+          </Link>
+        </p>
 
         {/* Hidden while the OAuth client isn't configured — see
             src/lib/features.ts. The divider goes with it, so the form

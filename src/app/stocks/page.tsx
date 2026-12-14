@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
+import { AppShell } from "@/components/AppShellServer";
 import { LazyHoldingsDonut, LazyValueChart } from "@/components/lazy/LazyCharts";
 import {
   BROKER_LABELS,

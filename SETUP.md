@@ -81,3 +81,39 @@ place. **Do these steps first, then flip that constant to `true`.**
 - CSV export: `/api/export?table=…` (Settings page has download chips).
 - CSV import: Settings → Your data → Import spending from a CSV.
 - PWA install: Settings → “Put it on your phone.”
+
+## Lodgebook members & invites (Phase 13B)
+
+Sign-up is invite-only: the database refuses any new account without a live
+invite. You add people on **People** (owner only); they get Supabase's
+confirmation email, click it, choose a password on `/welcome`, and land in
+their portal. Four Supabase dashboard settings make that smooth:
+
+1. **Email delivery — required to invite anyone outside your Supabase team.**
+   Supabase's built-in sender only delivers to your own team's addresses and
+   a handful per hour. Authentication → Emails → SMTP Settings → connect a
+   provider (Resend's free plan works: host `smtp.resend.com`, port 465,
+   user `resend`, password = a Resend API key; sender e.g.
+   `Lodgebook <noreply@your-domain>` once the domain is verified in Resend).
+2. **Redirect URLs** — Authentication → URL Configuration → add
+   `https://tillpayday.vercel.app/welcome` (and the new domain's `/welcome`
+   when it moves; also set Site URL to the new domain). Without it, links
+   fall back to the site root and the app forwards them to /welcome anyway —
+   this just skips a hop.
+3. **Email wording** — Authentication → Emails → Templates → "Confirm
+   signup". Suggested:
+   - Subject: `You're invited to Lodgebook`
+   - Body: `<h2>You're invited to Lodgebook</h2><p>Steele has added you to
+     Lodgebook. Tap below to finish setting up your account and choose a
+     password.</p><p><a href="{{ .ConfirmationURL }}">Set up my account</a></p>`
+   "Reset password" can say: `Tap below to choose a new Lodgebook password.`
+4. **Leaked-password protection** — Authentication → Providers → Email →
+   turn on "Prevent use of leaked passwords" (flagged by Supabase's security
+   advisor).
+
+Creating users by hand in the Supabase dashboard is refused by the same
+gate (no invite code) — use People instead.
+
+Test accounts for the RLS suites are seeded by
+`supabase/seed/rls_role_users.sql` (tenant/board/committee, association
+`rls-probe`) and hidden on the People page.

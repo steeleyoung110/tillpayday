@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { signOut } from "@/app/actions";
-import { AppShell } from "@/components/AppShell";
+import { AppShell } from "@/components/AppShellServer";
 import { LegalFooter } from "@/components/LegalFooter";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AppShell } from "@/components/AppShell";
+import { AppShell } from "@/components/AppShellServer";
 import { LazyHoldingsDonut, LazyPriceChart, LazyValueChart } from "@/components/lazy/LazyCharts";
 import { AddLotForm, GoalForm, LotEditor } from "@/components/stocks/StockForms";
 import {

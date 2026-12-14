@@ -8,6 +8,13 @@
  * which screens they're bounced from, so a tenant never sees the owner's
  * dashboard even as an empty shell.
  */
+/**
+ * Request header carrying the signed-in user's role from the proxy to server
+ * components. The proxy sets (or blanks) it on every request, overwriting
+ * anything the browser sent, so it can be trusted for display decisions.
+ */
+export const ROLE_HEADER = "x-lodgebook-role";
+
 export const ROLES = ["owner", "board", "committee", "tenant"] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -39,6 +46,7 @@ export function isPublicPath(path: string): boolean {
     path.startsWith("/auth") ||
     path.startsWith("/legal") ||
     path.startsWith("/join") ||
+    path.startsWith("/welcome") ||
     path.startsWith("/request-access")
   );
 }
@@ -141,3 +149,48 @@ export function describeScope(s: { role: Role; org?: string | null; lease_id?: s
   if (s.unit_id) return `unit …${s.unit_id.slice(-4)}`;
   return "";
 }
+
+// ---------------------------------------------------------------------------
+// People page
+// ---------------------------------------------------------------------------
+
+/** "Active today", "Active 3 days ago", "Active 2 months ago", "Never signed in". */
+export function lastActiveLabel(lastSignIn: string | null, now: Date): string {
+  if (!lastSignIn) return "Never signed in";
+  const then = new Date(lastSignIn);
+  if (Number.isNaN(then.getTime())) return "Never signed in";
+  const days = Math.floor((now.getTime() - then.getTime()) / 86_400_000);
+  if (days <= 0) return "Active today";
+  if (days === 1) return "Active yesterday";
+  if (days < 14) return `Active ${days} days ago`;
+  if (days < 60) return `Active ${Math.floor(days / 7)} weeks ago`;
+  if (days < 365) return `Active ${Math.floor(days / 30)} months ago`;
+  const years = Math.floor(days / 365);
+  return `Active ${years} year${years === 1 ? "" : "s"} ago`;
+}
+
+export type MemberStatus = "owner" | "active" | "awaiting_setup" | "removed" | "personal";
+
+/**
+ * awaiting_setup: invited, but hasn't clicked the email link yet.
+ * personal: an account from before sign-up closed, with no role.
+ */
+export function memberStatus(m: {
+  role: Role | null;
+  disabled_at: string | null;
+  confirmed_at: string | null;
+}): MemberStatus {
+  if (m.role === "owner") return "owner";
+  if (!m.role) return "personal";
+  if (m.disabled_at) return "removed";
+  if (!m.confirmed_at) return "awaiting_setup";
+  return "active";
+}
+
+export const STATUS_LABELS: Record<MemberStatus, string> = {
+  owner: "Owner",
+  active: "Active",
+  awaiting_setup: "Setup email sent",
+  removed: "Access removed",
+  personal: "Personal account",
+};

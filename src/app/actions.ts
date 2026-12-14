@@ -9,6 +9,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { appUrl } from "@/lib/appUrl";
+import { homeFor, isRole } from "@/lib/roles";
 
 function str(form: FormData, key: string): string {
   return String(form.get(key) ?? "").trim();
@@ -16,32 +17,18 @@ function str(form: FormData, key: string): string {
 
 export async function signIn(formData: FormData) {
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data: signedIn, error } = await supabase.auth.signInWithPassword({
     email: str(formData, "email"),
     password: String(formData.get("password") ?? ""),
   });
   if (error) redirect(`/login?error=${encodeURIComponent(error.message)}`);
-  redirect("/");
-}
-
-export async function signUp(formData: FormData) {
-  const supabase = await createClient();
-  const name = str(formData, "name");
-  const { data, error } = await supabase.auth.signUp({
-    email: str(formData, "email"),
-    password: String(formData.get("password") ?? ""),
-    options: {
-      data: name ? { full_name: name } : undefined,
-    },
-  });
-  if (error) redirect(`/login?error=${encodeURIComponent(error.message)}`);
-  // With email confirmation off, sign-up returns a live session — go straight in.
-  if (data.session) redirect("/");
-  redirect(
-    `/login?message=${encodeURIComponent(
-      "Check your email to confirm your account, then sign in.",
-    )}`,
-  );
+  // Straight to their own home: the portal for board/committee/tenant.
+  const { data: roleRow } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", signedIn.user.id)
+    .maybeSingle();
+  redirect(homeFor(isRole(roleRow?.role) ? roleRow.role : null));
 }
 
 export async function signInWithGoogle() {

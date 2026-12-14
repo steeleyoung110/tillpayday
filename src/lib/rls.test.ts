@@ -59,7 +59,7 @@ describe.runIf(configured)("row-level security — cross-user isolation", () => 
       const id = createdIds.get(f.table);
       if (id) await a.from(f.table).delete().eq("id", id);
     }
-    await Promise.all([a.auth.signOut(), b.auth.signOut()]);
+    await Promise.all([a.auth.signOut({ scope: "local" }), b.auth.signOut({ scope: "local" })]);
   }, TIMEOUT);
 
   for (const f of FIXTURES) {

@@ -76,6 +76,7 @@ describe.runIf(configured)("roles — portal accounts read none of the owner's d
   let b: SupabaseClient;
   let anon: SupabaseClient;
   let aUserId: string;
+  let bUserId: string;
   const clients = new Map<string, SupabaseClient>();
   const userIds = new Map<string, string>();
   const createdIds = new Map<string, string>();
@@ -89,6 +90,7 @@ describe.runIf(configured)("roles — portal accounts read none of the owner's d
     const rb = await b.auth.signInWithPassword({ email: USER_B, password: PASSWORD });
     if (ra.error || rb.error) throw new Error(`A/B sign-in failed: ${ra.error?.message ?? rb.error?.message}`);
     aUserId = ra.data.user!.id;
+    bUserId = rb.data.user!.id;
 
     for (const u of ROLE_USERS) {
       const c = mkClient();
@@ -115,13 +117,15 @@ describe.runIf(configured)("roles — portal accounts read none of the owner's d
     if (up.error) throw new Error(`storage probe upload failed: ${up.error.message}`);
   }, 60_000);
 
+  // Sign-outs are scope "local": a global sign-out would end the parallel
+  // suite's sessions for the same test users mid-run.
   afterAll(async () => {
     await a.storage.from("property-docs").remove([probePath()]);
     for (const f of [...ROLE_FIXTURES].reverse()) {
       const id = createdIds.get(f.table);
       if (id) await a.from(f.table).delete().eq("id", id);
     }
-    await Promise.all([a.auth.signOut(), b.auth.signOut(), ...[...clients.values()].map((c) => c.auth.signOut())]);
+    await Promise.all([a.auth.signOut({ scope: "local" }), b.auth.signOut({ scope: "local" }), ...[...clients.values()].map((c) => c.auth.signOut({ scope: "local" }))]);
   }, 60_000);
 
   it("the probe rows really exist (owner side sees them)", { timeout: TIMEOUT }, async () => {
@@ -206,7 +210,7 @@ describe.runIf(configured)("roles — portal accounts read none of the owner's d
 
   describe("legacy personal account (no role)", () => {
     it("has no role and cannot grant itself one", { timeout: TIMEOUT }, async () => {
-      const me = (await b.auth.getUser()).data.user!.id;
+      const me = bUserId;
       expect((await b.from("user_roles").select("*")).data ?? []).toHaveLength(0);
       const { error } = await b.from("user_roles").insert({ user_id: me, role: "board", org: "eastern-inn" });
       expect(error).not.toBeNull();

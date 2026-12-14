@@ -1,4 +1,4 @@
-import { AppShell } from "@/components/AppShell";
+import { AppShell } from "@/components/AppShellServer";
 import { LazyDividendMonthsChart, LazyIncomeTrendChart } from "@/components/lazy/LazyCharts";
 import { NoStocksYet, Panel, StatCard, StocksHeader, longDate, money, shares, shortDate } from "@/components/stocks/StocksUI";
 import { addDays } from "@/lib/ops/board";

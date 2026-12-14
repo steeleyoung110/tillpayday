@@ -9,23 +9,31 @@ import { Wordmark } from "@/components/Wordmark";
  * desktop, bottom tab bar on mobile.
  */
 
-export type NavKey = "dashboard" | "board" | "properties" | "stocks" | "settings";
+export type NavKey = "dashboard" | "board" | "properties" | "stocks" | "people" | "settings";
 
 const ITEMS: { key: NavKey; href: string; label: string; icon: string }[] = [
   { key: "dashboard", href: "/", label: "Dashboard", icon: "📊" },
   { key: "board", href: "/board", label: "Board", icon: "📋" },
   { key: "properties", href: "/properties", label: "Properties", icon: "🏠" },
   { key: "stocks", href: "/stocks", label: "Stocks", icon: "📈" },
+  { key: "people", href: "/people", label: "People", icon: "👥" },
   { key: "settings", href: "/settings", label: "Settings", icon: "⚙️" },
 ];
 
-export function AppShell({
+/**
+ * The frame itself, usable from client components too (error screens).
+ * Pages use OwnerAwareShell's AppShell, which adds People for the owner.
+ */
+export function AppShellFrame({
   active,
+  showPeople = false,
   children,
 }: {
   active: NavKey;
+  showPeople?: boolean;
   children: React.ReactNode;
 }) {
+  const items = ITEMS.filter((i) => i.key !== "people" || showPeople);
   return (
     <div className="min-h-screen bg-slate-950">
       {/* Hidden until focused: lets keyboard users jump the nav. */}
@@ -41,7 +49,7 @@ export function AppShell({
           <Wordmark />
         </Link>
         <nav className="mt-8 flex flex-col gap-1">
-          {ITEMS.map((item) => (
+          {items.map((item) => (
             <NavLink
               key={item.key}
               href={item.href}
@@ -77,7 +85,7 @@ export function AppShell({
         className="fixed inset-x-0 bottom-0 z-40 flex border-t border-slate-800 bg-slate-900/95 backdrop-blur md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        {ITEMS.map((item) => (
+        {items.map((item) => (
           <NavLink
             key={item.key}
             href={item.href}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AppShell } from "@/components/AppShell";
+import { AppShell } from "@/components/AppShellServer";
 import { PrintButton } from "@/components/PrintButton";
 import { YearPicker, currencyCents } from "@/components/propertyPanels";
 import { getPortfolioData } from "@/lib/property/data";

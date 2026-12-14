@@ -1,4 +1,4 @@
-import { AppShell } from "@/components/AppShell";
+import { AppShell } from "@/components/AppShellServer";
 import { OpsBoard } from "@/components/OpsBoard";
 import { BoardStocks } from "@/components/stocks/BoardStocks";
 import { getStocksView } from "@/lib/stocks/data";

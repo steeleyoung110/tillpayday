@@ -4,6 +4,8 @@ import {
   homeFor,
   inviteLink,
   isPortalRole,
+  lastActiveLabel,
+  memberStatus,
   normalizeOrg,
   parseInvite,
   redirectFor,
@@ -128,5 +130,29 @@ describe("describeScope", () => {
     expect(describeScope({ role: "board", org: "eastern-inn" })).toBe("eastern-inn");
     expect(describeScope({ role: "tenant", lease_id: "aaaaaaaa-0000-0000-0000-00000000abcd" })).toBe("lease …abcd");
     expect(describeScope({ role: "tenant" })).toBe("");
+  });
+});
+
+describe("lastActiveLabel", () => {
+  const now = new Date("2026-12-14T12:00:00Z");
+  it("reads naturally across ranges", () => {
+    expect(lastActiveLabel(null, now)).toBe("Never signed in");
+    expect(lastActiveLabel("2026-12-14T01:00:00Z", now)).toBe("Active today");
+    expect(lastActiveLabel("2026-12-13T08:00:00Z", now)).toBe("Active yesterday");
+    expect(lastActiveLabel("2026-12-09T12:00:00Z", now)).toBe("Active 5 days ago");
+    expect(lastActiveLabel("2026-11-16T12:00:00Z", now)).toBe("Active 4 weeks ago");
+    expect(lastActiveLabel("2026-08-14T12:00:00Z", now)).toBe("Active 4 months ago");
+    expect(lastActiveLabel("2025-12-01T12:00:00Z", now)).toBe("Active 1 year ago");
+    expect(lastActiveLabel("garbage", now)).toBe("Never signed in");
+  });
+});
+
+describe("memberStatus", () => {
+  it("classifies every kind of account", () => {
+    expect(memberStatus({ role: "owner", disabled_at: null, confirmed_at: "x" })).toBe("owner");
+    expect(memberStatus({ role: null, disabled_at: null, confirmed_at: "x" })).toBe("personal");
+    expect(memberStatus({ role: "tenant", disabled_at: "x", confirmed_at: "x" })).toBe("removed");
+    expect(memberStatus({ role: "board", disabled_at: null, confirmed_at: null })).toBe("awaiting_setup");
+    expect(memberStatus({ role: "committee", disabled_at: null, confirmed_at: "x" })).toBe("active");
   });
 });
