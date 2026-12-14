@@ -118,3 +118,53 @@ export interface UnreadRow {
 export function totalUnread(rows: UnreadRow[] | null | undefined): number {
   return (rows ?? []).reduce((n, r) => n + Number(r.unread || 0), 0);
 }
+
+export interface ChannelItem {
+  key: string;
+  channel: Channel;
+  title: string;
+  subtitle: string;
+  unread: number;
+  lastAt: string | null;
+}
+
+/** A row of owner_members(): every account, with its role row if it has one. */
+export interface MemberRow {
+  user_id: string;
+  email: string;
+  full_name: string | null;
+  role: string | null;
+  org: string | null;
+  disabled_at: string | null;
+}
+
+const MEMBER_ROLES = ["tenant", "board", "committee"];
+const ROLE_NAMES: Record<string, string> = { tenant: "Tenant", board: "Board", committee: "Committee" };
+
+const byActivity = (a: ChannelItem, b: ChannelItem) =>
+  b.unread - a.unread || Date.parse(b.lastAt ?? "1970-01-01") - Date.parse(a.lastAt ?? "1970-01-01") || a.title.localeCompare(b.title);
+
+/**
+ * The owner's conversation list: one group per association with an active
+ * board or committee member (or past messages), then a DM per active member.
+ * Accounts with no role (signed up but never invited into one), removed
+ * members and test accounts get no DM: the database wouldn't accept one.
+ */
+export function ownerChannelItems(members: MemberRow[], unread: Map<string, UnreadRow>): ChannelItem[] {
+  const rows = members.filter((m) => m.role && MEMBER_ROLES.includes(m.role) && !m.disabled_at && !/@tillpayday\.local$/i.test(m.email));
+  const count = (k: string) => Number(unread.get(k)?.unread ?? 0);
+  const last = (k: string) => unread.get(k)?.last_at ?? null;
+  const orgs = new Set(rows.filter((m) => m.org && m.role !== "tenant").map((m) => m.org!));
+  for (const k of unread.keys()) if (k.startsWith("org:") && k !== "org:rls-probe") orgs.add(k.slice(4));
+  const groups: ChannelItem[] = [...orgs].map((org) => {
+    const key = `org:${org}`;
+    const n = rows.filter((m) => m.org === org && m.role !== "tenant").length;
+    return { key, channel: { kind: "org", org }, title: orgLabel(org), subtitle: `Group · ${n} member${n === 1 ? "" : "s"}`, unread: count(key), lastAt: last(key) };
+  });
+  const dms: ChannelItem[] = rows.map((m) => {
+    const key = `dm:${m.user_id}`;
+    const role = ROLE_NAMES[m.role!];
+    return { key, channel: { kind: "dm", member: m.user_id }, title: m.full_name || m.email, subtitle: m.org ? `${role} · ${orgLabel(m.org)}` : role, unread: count(key), lastAt: last(key) };
+  });
+  return [...groups.sort(byActivity), ...dms.sort(byActivity)];
+}

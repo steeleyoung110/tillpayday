@@ -1,16 +1,9 @@
-import { channelKey, orgLabel, type Channel, type ChatMessage, type UnreadRow } from "@/lib/chat";
+import { channelKey, orgLabel, ownerChannelItems, type Channel, type ChannelItem, type ChatMessage, type MemberRow, type UnreadRow } from "@/lib/chat";
 import { createClient } from "@/lib/supabase/server";
 
 const COLUMNS = "id, org, dm_member, author_id, author_name, author_role, body, created_at";
 
-export interface ChannelItem {
-  key: string;
-  channel: Channel;
-  title: string;
-  subtitle: string;
-  unread: number;
-  lastAt: string | null;
-}
+export type { ChannelItem } from "@/lib/chat";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -19,35 +12,10 @@ async function unreadMap(supabase: Supabase): Promise<Map<string, UnreadRow>> {
   return new Map(((data ?? []) as UnreadRow[]).map((r) => [r.channel, { ...r, unread: Number(r.unread) }]));
 }
 
-const byActivity = (a: ChannelItem, b: ChannelItem) =>
-  b.unread - a.unread || Date.parse(b.lastAt ?? "1970-01-01") - Date.parse(a.lastAt ?? "1970-01-01") || a.title.localeCompare(b.title);
-
 /** The owner's conversations: every association group, and a DM per active member. */
 export async function ownerChannels(supabase: Supabase): Promise<ChannelItem[]> {
   const [{ data: members }, unread] = await Promise.all([supabase.rpc("owner_members"), unreadMap(supabase)]);
-  const rows = ((members ?? []) as { user_id: string; email: string; full_name: string | null; role: string; org: string | null; disabled_at: string | null }[]).filter(
-    (m) => m.role !== "owner" && !m.disabled_at && !/@tillpayday\.local$/i.test(m.email),
-  );
-  const orgs = new Set(rows.filter((m) => m.org && (m.role === "board" || m.role === "committee")).map((m) => m.org!));
-  for (const k of unread.keys()) if (k.startsWith("org:") && k !== "org:rls-probe") orgs.add(k.slice(4));
-  const groups: ChannelItem[] = [...orgs].map((org) => {
-    const key = `org:${org}`;
-    const n = rows.filter((m) => m.org === org).length;
-    return { key, channel: { kind: "org", org }, title: orgLabel(org), subtitle: `Group · ${n} member${n === 1 ? "" : "s"}`, unread: unread.get(key)?.unread ?? 0, lastAt: unread.get(key)?.last_at ?? null };
-  });
-  const dms: ChannelItem[] = rows.map((m) => {
-    const key = `dm:${m.user_id}`;
-    const role = m.role.charAt(0).toUpperCase() + m.role.slice(1);
-    return {
-      key,
-      channel: { kind: "dm", member: m.user_id },
-      title: m.full_name || m.email,
-      subtitle: m.org ? `${role} · ${orgLabel(m.org)}` : role,
-      unread: unread.get(key)?.unread ?? 0,
-      lastAt: unread.get(key)?.last_at ?? null,
-    };
-  });
-  return [...groups.sort(byActivity), ...dms.sort(byActivity)];
+  return ownerChannelItems((members ?? []) as MemberRow[], unread);
 }
 
 /** A member's conversations: their association's group (board/committee) and their DM with the owner. */

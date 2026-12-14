@@ -11,6 +11,8 @@ import {
   toViews,
   totalUnread,
   type ChatMessage,
+  ownerChannelItems,
+  type MemberRow,
 } from "./chat";
 
 const U = "d84567f3-bb17-4c55-b1ff-8e4cfb4c13be";
@@ -100,5 +102,44 @@ describe("totalUnread", () => {
   it("sums, tolerating nulls and string counts from PostgREST bigints", () => {
     expect(totalUnread(null)).toBe(0);
     expect(totalUnread([{ channel: "a", unread: 2, last_at: null }, { channel: "b", unread: "3" as unknown as number, last_at: null }])).toBe(5);
+  });
+});
+
+describe("ownerChannelItems — the owner's conversation list", () => {
+  const m = (o: Partial<MemberRow>): MemberRow => ({ user_id: "u", email: "x@example.com", full_name: null, role: null, org: null, disabled_at: null, ...o });
+  const members: MemberRow[] = [
+    m({ user_id: "owner", email: "owner@example.com", role: "owner" }),
+    // Signed up but never given a role: owner_members() returns role null.
+    m({ user_id: "norole1", email: "a@example.com" }),
+    m({ user_id: "norole2", email: "b@example.com", full_name: "No Role" }),
+    m({ user_id: "t1", email: "t@example.com", full_name: "Tia Tenant", role: "tenant" }),
+    m({ user_id: "b1", email: "b1@example.com", full_name: "Bo Board", role: "board", org: "innovation-hub" }),
+    m({ user_id: "c1", email: "c1@example.com", role: "committee", org: "innovation-hub" }),
+    m({ user_id: "gone", email: "g@example.com", role: "committee", org: "innovation-hub", disabled_at: "2026-12-01T00:00:00Z" }),
+    m({ user_id: "probe", email: "rls-test-board@tillpayday.local", role: "board", org: "rls-probe" }),
+  ];
+
+  it("doesn't crash on accounts without a role, and leaves them (and the owner, removed and test accounts) out", () => {
+    const items = ownerChannelItems(members, new Map());
+    expect(items.map((i) => i.key)).toEqual(["org:innovation-hub", "dm:b1", "dm:c1", "dm:t1"]);
+  });
+
+  it("labels groups and DMs", () => {
+    const items = ownerChannelItems(members, new Map());
+    expect(items[0]).toMatchObject({ title: "Innovation Hub", subtitle: "Group · 2 members" });
+    expect(items.find((i) => i.key === "dm:b1")).toMatchObject({ title: "Bo Board", subtitle: "Board · Innovation Hub" });
+    expect(items.find((i) => i.key === "dm:c1")).toMatchObject({ title: "c1@example.com", subtitle: "Committee · Innovation Hub" });
+    expect(items.find((i) => i.key === "dm:t1")).toMatchObject({ subtitle: "Tenant" });
+  });
+
+  it("puts unread conversations first within groups and DMs", () => {
+    const unread = new Map([["dm:t1", { channel: "dm:t1", unread: 2, last_at: "2026-12-14T10:00:00Z" }]]);
+    const items = ownerChannelItems(members, unread);
+    expect(items.map((i) => i.key)).toEqual(["org:innovation-hub", "dm:t1", "dm:b1", "dm:c1"]);
+    expect(items[1].unread).toBe(2);
+  });
+
+  it("works with no members at all", () => {
+    expect(ownerChannelItems([], new Map())).toEqual([]);
   });
 });
