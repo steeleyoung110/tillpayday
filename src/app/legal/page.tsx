@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LegalFooter } from "@/components/LegalFooter";
 
-/** About & Legal (phase 11) — the provided document, verbatim. Public page. */
+/** About & Legal — rewritten for Lodgebook (phase 13A). Public page. */
 export default function AboutLegalPage() {
   return (
     <main className="min-h-screen bg-slate-950 pb-8">
@@ -13,69 +13,72 @@ export default function AboutLegalPage() {
 
         <div className="mt-8 space-y-6 text-slate-300">
           <section>
-            <h2 className="font-bold text-white">What this app is.</h2>
+            <h2 className="font-bold text-white">What Lodgebook is.</h2>
             <p className="mt-1 leading-relaxed">
-              Lodgebook is an educational budgeting and money-simulation
-              tool. It exists to help you build better money habits by letting
-              you practice: you enter your own numbers, and the app illustrates
-              how choices like bucketing a paycheck, skipping a purchase, or
-              paying down a loan could play out over time.
+              Lodgebook is a record-keeping tool for rental property. It keeps
+              the information you enter — properties, units, leases, rent
+              received, expenses, mortgages and loans, bookings, and tasks —
+              in one place, and adds it up into yearly totals, reports, and
+              spreadsheets you can hand to your accountant. It can also show a
+              view-only summary of investment accounts.
             </p>
           </section>
-
           <section>
-            <h2 className="font-bold text-white">What this app is not.</h2>
+            <h2 className="font-bold text-white">What Lodgebook is not.</h2>
             <p className="mt-1 leading-relaxed">
-              Lodgebook is not a bank, a financial institution, a broker, or
-              a financial advisor. Nothing in this app is financial,
-              investment, legal, tax, or accounting advice, and nothing here is
-              a recommendation to buy, sell, save, borrow, pay off, or invest
-              in anything. The app shows you math; decisions are yours. For
-              advice about your specific situation, consult a qualified
-              professional such as a licensed financial advisor, accountant, or
-              attorney.
+              Lodgebook is not a bank, a payment processor, a broker, a
+              property manager, an accountant, or a lawyer. Nothing in it is
+              financial, investment, tax, accounting, or legal advice, and
+              nothing in it is a recommendation to buy, sell, rent, borrow,
+              invest, or take any other action. Decisions are yours. For
+              advice about your situation, talk to a qualified professional
+              such as a licensed accountant, tax preparer, financial advisor,
+              or attorney.
             </p>
           </section>
-
           <section>
-            <h2 className="font-bold text-white">
-              Projections are illustrations, not predictions.
-            </h2>
+            <h2 className="font-bold text-white">Numbers are estimates, not guarantees.</h2>
             <p className="mt-1 leading-relaxed">
-              Every chart, projection, &ldquo;safe to spend&rdquo; figure,
-              payoff timeline, and growth curve in Lodgebook is a simplified
-              educational illustration calculated from numbers you entered and
-              assumptions you chose. Real life includes taxes, fees, rate
-              changes, market movements, and surprises that these simulations
-              do not capture. Actual results will differ — sometimes
-              significantly. Figures like investment returns are hypothetical,
-              and past or assumed performance never guarantees future results.
+              Totals, reports, tax packs, Schedule E line hints, loan interest
+              and principal splits, balances owed, and investment figures are
+              calculated from the information you entered, using simplified
+              assumptions. They can be incomplete or wrong, and they
+              don&apos;t replace your own records, your lender&apos;s and
+              broker&apos;s statements, or a professional&apos;s review.
+              Market prices and dividend figures may be delayed or inaccurate,
+              and past results never guarantee future ones.
             </p>
           </section>
-
           <section>
-            <h2 className="font-bold text-white">
-              Your money never touches this app.
-            </h2>
+            <h2 className="font-bold text-white">Your money never moves through Lodgebook.</h2>
             <p className="mt-1 leading-relaxed">
-              Lodgebook does not connect to your bank, hold funds, move
-              money, or process payments. There is nothing to link and nothing
-              we can access. Everything in the app is information you typed in
-              yourself, and you can edit or delete it at any time.
+              Lodgebook does not hold funds, move money, process rent or other
+              payments, or place trades. Where it shows investment data, it
+              only reads it — it cannot buy or sell anything. Everything else
+              in it is information typed in or uploaded by you, and you can
+              edit or delete it at any time.
             </p>
           </section>
-
+          <section>
+            <h2 className="font-bold text-white">Your information stays yours.</h2>
+            <p className="mt-1 leading-relaxed">
+              Each account&apos;s records are private to that account,
+              enforced by the database itself, not just by what the screens
+              show. Documents you upload are stored privately and opened
+              through short-lived links.
+            </p>
+          </section>
           <section>
             <h2 className="font-bold text-white">No guarantees.</h2>
             <p className="mt-1 leading-relaxed">
-              The app is provided as-is. While we work to keep the math
-              accurate, we don&apos;t guarantee that the app is error-free, and
-              we aren&apos;t responsible for financial decisions made based on
-              it. Using Lodgebook means you understand its projections are
-              educational tools, not professional guidance.
+              Lodgebook is provided as-is. We work to keep it accurate and
+              available, but we don&apos;t guarantee it is error-free or
+              always reachable, and we aren&apos;t responsible for decisions
+              made based on it. Keep your own copies of important records.
+              Using Lodgebook means you understand it is a record-keeping
+              tool, not professional guidance.
             </p>
           </section>
-
           <section>
             <h2 className="font-bold text-white">Questions?</h2>
             <p className="mt-1 leading-relaxed">Contact us at [contact email].</p>

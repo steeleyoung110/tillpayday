@@ -2,15 +2,15 @@ import Link from "next/link";
 
 /**
  * Site footer (phase 11): About & Legal links on every screen, plus the
- * one-line disclaimer wherever projections / safe-to-spend / Grow math shows.
+ * one-line disclaimer wherever estimated figures show.
  */
 export function LegalFooter({ disclaimer = false }: { disclaimer?: boolean }) {
   return (
     <footer className="mx-auto mt-10 max-w-screen-2xl px-6 pb-6 text-center text-xs text-slate-400">
       {disclaimer && (
         <p className="mb-2">
-          Educational illustrations based on the numbers you enter — not
-          financial advice.
+          Estimates from the records you enter — not tax, legal, or financial
+          advice.
         </p>
       )}
       <p className="space-x-3">
