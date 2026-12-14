@@ -50,17 +50,27 @@ export function ChatRoom({
     const cols = channelColumns(channel);
     const filter = cols.org ? `org=eq.${cols.org}` : `dm_member=eq.${cols.dm_member}`;
     const supabase = createClient();
-    const sub = supabase
-      .channel(`chat-${channelKey}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages", filter }, (p) => add([p.new as ChatMessage]))
-      .on("postgres_changes", { event: "DELETE", schema: "public", table: "chat_messages" }, (p) => {
-        const id = (p.old as { id?: string }).id;
-        if (id) setMessages((prev) => prev.filter((m) => m.id !== id));
-      })
-      .subscribe((status) => setLive(status === "SUBSCRIBED"));
+    let cancelled = false;
+    let sub: ReturnType<typeof supabase.channel> | null = null;
+    // Join as the signed-in person, not anonymously: Realtime checks RLS
+    // with this token, so without it every message would be filtered out.
+    void supabase.auth.getSession().then(async ({ data }) => {
+      if (cancelled || !data.session) return;
+      await supabase.realtime.setAuth(data.session.access_token);
+      if (cancelled) return;
+      sub = supabase
+        .channel(`chat-${channelKey}`)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages", filter }, (p) => add([p.new as ChatMessage]))
+        .on("postgres_changes", { event: "DELETE", schema: "public", table: "chat_messages" }, (p) => {
+          const id = (p.old as { id?: string }).id;
+          if (id) setMessages((prev) => prev.filter((m) => m.id !== id));
+        })
+        .subscribe((status) => setLive(status === "SUBSCRIBED"));
+    });
     return () => {
+      cancelled = true;
       setLive(false);
-      void supabase.removeChannel(sub);
+      if (sub) void supabase.removeChannel(sub);
     };
   }, [channelKey, add]);
 
