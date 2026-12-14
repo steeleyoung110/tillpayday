@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/AppShellServer";
 import { LegalFooter } from "@/components/LegalFooter";
-import { InboxCard } from "@/components/tickets/InboxCard";
+import { Overwatch } from "@/components/overwatch/Overwatch";
 import { LazyPropertyCashFlowChart } from "@/components/lazy/LazyCharts";
 import {
   CategoryBreakdown,
@@ -23,9 +23,10 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Portfolio dashboard: every property combined for one year — money in,
- * money out, cash flow, equity — with a card per property that drills into
- * its own page.
+ * Overwatch: the owner's home. On top, every alert from every area
+ * (messages, repairs and requests, tasks, rent, leases) with pulse tiles
+ * that link to each; below, the portfolio — every property combined for one
+ * year, with a card per property that drills into its own page.
  */
 export default async function PortfolioPage({
   searchParams,
@@ -90,10 +91,23 @@ export default async function PortfolioPage({
   return (
     <AppShell active="dashboard">
       <div className="mx-auto max-w-screen-2xl space-y-6 px-6 pt-6 2xl:px-10">
-        <InboxCard />
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <Overwatch
+          data={data}
+          rent={arrears.map(({ lease, bal }) => {
+            const pid = unitToProperty.get(lease.unit_id) ?? "";
+            return {
+              leaseId: lease.id,
+              propertyId: pid,
+              property: propertyName.get(pid) ?? "Property",
+              tenant: lease.tenant_id ? (tenantNames.get(lease.tenant_id) ?? null) : null,
+              owed: bal.owed,
+              label: balanceLabel(bal),
+            };
+          })}
+        />
+        <div className="flex flex-wrap items-end justify-between gap-3 border-t border-slate-800 pt-6">
           <div>
-            <h1 className="text-2xl font-bold text-white">All properties</h1>
+            <h2 className="text-xl font-bold text-white">Portfolio</h2>
             <p className="mt-1 text-sm text-slate-400">
               {properties.length === 0
                 ? "Nothing here yet."
@@ -116,30 +130,6 @@ export default async function PortfolioPage({
             </a>
           </div>
         </div>
-
-        {/* Rent that's owed, biggest problem first. */}
-        {arrears.length > 0 && (
-          <div className="rounded-2xl border border-rose-500/30 bg-rose-500/5 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-rose-300">
-              Rent owed
-            </p>
-            <ul className="mt-2 space-y-1">
-              {arrears.map(({ lease, bal }) => {
-                const pid = unitToProperty.get(lease.unit_id) ?? "";
-                return (
-                  <li key={lease.id} className="text-sm text-slate-200">
-                    <Link href={`/properties/${pid}`} className="font-semibold hover:underline">
-                      {propertyName.get(pid) ?? "Property"}
-                    </Link>
-                    {` — ${lease.tenant_id ? tenantNames.get(lease.tenant_id) ?? "tenant" : "tenant"}: `}
-                    <span className="font-bold text-rose-300">{currency.format(bal.owed)}</span>
-                    {` owed · ${balanceLabel(bal)}`}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
 
         {properties.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900 px-6 py-16 text-center">

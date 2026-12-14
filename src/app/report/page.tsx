@@ -130,7 +130,7 @@ export default async function ReportPage({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <Link href="/" className="text-xs text-slate-400 hover:text-slate-200">
-              ← Dashboard
+              ← Overwatch
             </Link>
             <h1 className="mt-1 text-2xl font-bold text-white">{`${year} year-end report`}</h1>
             <p className="mt-1 text-sm text-slate-400">

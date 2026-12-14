@@ -3,17 +3,17 @@ import { NavLink } from "@/components/NavLink";
 import { Wordmark } from "@/components/Wordmark";
 
 /**
- * App navigation frame: Dashboard (all properties combined), Board (tasks
- * and rent at a glance), Properties (one at a time), Stocks (brokerage
- * accounts, kept apart from the property money), Settings. Sidebar on
- * desktop, bottom tab bar on mobile.
+ * App navigation frame: Overwatch (every alert plus the portfolio, at /),
+ * Dashboard (the ops board of tasks and rent, at /board), Requests and
+ * Messages (owner only), Properties, Stocks, People (owner only), Settings.
+ * Sidebar on desktop, bottom tab bar on mobile.
  */
 
 export type NavKey = "dashboard" | "board" | "requests" | "chat" | "properties" | "stocks" | "people" | "settings";
 
 const ITEMS: { key: NavKey; href: string; label: string; icon: string }[] = [
-  { key: "dashboard", href: "/", label: "Dashboard", icon: "📊" },
-  { key: "board", href: "/board", label: "Board", icon: "📋" },
+  { key: "dashboard", href: "/", label: "Overwatch", icon: "🛰️" },
+  { key: "board", href: "/board", label: "Dashboard", icon: "📋" },
   { key: "requests", href: "/tickets", label: "Requests", icon: "📨" },
   { key: "chat", href: "/chat", label: "Messages", icon: "💬" },
   { key: "properties", href: "/properties", label: "Properties", icon: "🏠" },
@@ -43,8 +43,9 @@ export function AppShellFrame({
   children: React.ReactNode;
 }) {
   const items = ITEMS.filter((i) => !["people", "requests", "chat"].includes(i.key) || showPeople);
-  // Seven tabs don't fit a phone: People lives under Settings there.
-  const mobileItems = items.filter((i) => i.key !== "people");
+  // A phone fits six tabs: People lives under Settings, and Requests is
+  // reached from Overwatch (its tab carries the requests badge instead).
+  const mobileItems = items.filter((i) => i.key !== "people" && i.key !== "requests");
   const badge = (key: NavKey, cls: string) => {
     const n = key === "requests" ? inboxCount : key === "chat" ? chatCount : 0;
     return n > 0 ? (
@@ -117,7 +118,7 @@ export function AppShellFrame({
             <span className="text-lg" aria-hidden>
               {item.icon}
             </span>
-            {badge(item.key, "absolute left-1/2 top-1 ml-2")}
+            {badge(item.key === "dashboard" && showPeople ? "requests" : item.key, "absolute left-1/2 top-1 ml-2")}
             {item.label}
           </NavLink>
         ))}

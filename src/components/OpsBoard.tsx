@@ -385,7 +385,7 @@ export function OpsBoard(props: BoardProps & { extra?: React.ReactNode }) {
   if (sections.length === 0) {
     return (
       <div className="mx-auto max-w-2xl px-6 pt-10">
-        <h1 className="text-2xl font-bold text-white">Board</h1>
+        <h1 className="text-2xl font-bold text-white">Dashboard</h1>
         <p className="mt-2 text-slate-400">
           One column per property and business, with red for overdue, orange for due soon and gray for everything
           open. Start with a column for each of your properties.
@@ -589,13 +589,13 @@ export function OpsBoard(props: BoardProps & { extra?: React.ReactNode }) {
           {focus ? (
             <>
               <Link href="/board" className="text-xs text-slate-400 hover:text-slate-200">
-                ← Board
+                ← Dashboard
               </Link>
               <h1 className="mt-1 text-2xl font-bold text-white">{focus.name}</h1>
             </>
           ) : (
             <>
-              <h1 className="text-2xl font-bold text-white">Board</h1>
+              <h1 className="text-2xl font-bold text-white">Dashboard</h1>
               <p className="mt-1 text-sm text-slate-400">Tap any box to see what&apos;s behind it. Tap a column&apos;s name for its own page.</p>
             </>
           )}
@@ -1119,7 +1119,7 @@ function TaskDrawer({
     });
 
   return (
-    <Modal title={line.name} eyebrow={section?.name ?? "Board"} onClose={onClose} side>
+    <Modal title={line.name} eyebrow={section?.name ?? "Dashboard"} onClose={onClose} side>
       <p className="text-sm text-slate-400">{line.info || defaultInfo(dated)}</p>
 
       <div className="mt-3 flex flex-wrap gap-2" role="tablist">
