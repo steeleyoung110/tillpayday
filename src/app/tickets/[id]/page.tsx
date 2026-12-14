@@ -24,7 +24,7 @@ export default async function OwnerTicketPage({ params }: { params: Promise<{ id
   if (!ticket) notFound();
   const { data: comments } = await supabase
     .from("ticket_comments")
-    .select("id, author_id, author_name, author_role, kind, body, created_at")
+    .select("id, author_id, author_name, author_role, kind, body, created_at, attachments")
     .eq("ticket_id", id)
     .order("created_at", { ascending: true });
 
@@ -85,7 +85,7 @@ export default async function OwnerTicketPage({ params }: { params: Promise<{ id
           meId={user.id}
           now={now}
         />
-        <CommentForm ticketId={ticket.id} placeholder={`Reply to ${ticket.author_name.split(" ")[0]}… (they'll get an email)`} />
+        <CommentForm ticketId={ticket.id} meId={user.id} placeholder={`Reply to ${ticket.author_name.split(" ")[0]}… (they'll get an email)`} />
       </div>
     </AppShell>
   );

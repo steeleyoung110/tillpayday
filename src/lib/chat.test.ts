@@ -143,3 +143,22 @@ describe("ownerChannelItems — the owner's conversation list", () => {
     expect(ownerChannelItems([], new Map())).toEqual([]);
   });
 });
+
+describe("ownerChannelItems — former members", () => {
+  it("keeps a removed member's thread readable (read only), never a test account's", () => {
+    const members: MemberRow[] = [
+      { user_id: "gone", email: "gone@example.com", full_name: "Gail Gone", role: "tenant", org: null, disabled_at: "2026-12-01T00:00:00Z" },
+      { user_id: "probe", email: "x@tillpayday.local", full_name: null, role: "tenant", org: null, disabled_at: "2026-12-01T00:00:00Z" },
+    ];
+    const unread = new Map([
+      ["dm:gone", { channel: "dm:gone", unread: 0, last_at: "2026-11-30T10:00:00Z" }],
+      ["dm:probe", { channel: "dm:probe", unread: 0, last_at: "2026-11-30T10:00:00Z" }],
+      ["dm:deleted", { channel: "dm:deleted", unread: 1, last_at: "2026-11-29T10:00:00Z" }],
+    ]);
+    const items = ownerChannelItems(members, unread);
+    expect(items.map((i) => [i.key, i.title, i.readOnly])).toEqual([
+      ["dm:deleted", "Former member", true],
+      ["dm:gone", "Gail Gone", true],
+    ]);
+  });
+});

@@ -9,6 +9,9 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { deleteMessage, fetchSince, markRead, sendMessage } from "@/app/chatActions";
 import { showToast } from "@/components/InstantAction";
+import { MediaGallery } from "@/components/media/MediaGallery";
+import { AttachButton, PickedPreview, useMediaPicker } from "@/components/media/MediaPicker";
+import { chatFolder, describeAttachments, readAttachments } from "@/lib/media";
 import { MESSAGE_MAX, channelColumns, mergeMessages, parseChannel, timeLabel, toViews, type ChatMessage } from "@/lib/chat";
 import { createClient } from "@/lib/supabase/client";
 
@@ -20,12 +23,16 @@ export function ChatRoom({
   me,
   initial,
   placeholder,
+  readOnly = false,
 }: {
   channelKey: string;
   me: string;
   initial: ChatMessage[];
   placeholder: string;
+  /** Show the history only (a former member's thread). */
+  readOnly?: boolean;
 }) {
+  const media = useMediaPicker();
   const [messages, setMessages] = useState(initial);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -92,17 +99,25 @@ export function ChatRoom({
 
   const send = () => {
     const body = draft.trim();
-    if (!body || pending) return;
+    if ((!body && !media.picked.length) || pending) return;
+    const channel = parseChannel(channelKey);
+    if (!channel) return;
     setError(null);
     start(async () => {
-      const res = await sendMessage(channelKey, body);
+      let attachments: Awaited<ReturnType<typeof media.upload>> = [];
+      if (media.picked.length) {
+        attachments = await media.upload(chatFolder(channel, me));
+        if (!attachments) return;
+      }
+      const res = await sendMessage(channelKey, body, attachments);
       if (!res.ok) {
         setError(res.error);
         return;
       }
       setDraft("");
+      media.clear();
       add([res.message]);
-      showToast("Message sent", () => {
+      showToast(res.message.body ? "Message sent" : `Sent ${describeAttachments(attachments)}`, () => {
         void deleteMessage(res.message.id).then((ok) => {
           if (ok) {
             setMessages((prev) => prev.filter((m) => m.id !== res.message.id));
@@ -134,13 +149,20 @@ export function ChatRoom({
                     {mine ? `You · ${timeLabel(m.created_at)}` : `${m.author_name} · ${ROLE_TAG[m.author_role]} · ${timeLabel(m.created_at)}`}
                   </p>
                 )}
-                <p
-                  className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-[15px] leading-snug ${
-                    mine ? "rounded-br-md bg-emerald-600 text-white" : m.author_role === "owner" ? "rounded-bl-md bg-gold-400/15 text-cream ring-1 ring-gold-400/30" : "rounded-bl-md bg-slate-800 text-slate-100"
-                  }`}
-                >
-                  {m.body}
-                </p>
+                {readAttachments(m.attachments).length > 0 && (
+                  <div className="mb-1 w-full">
+                    <MediaGallery items={readAttachments(m.attachments)} align={mine ? "end" : "start"} />
+                  </div>
+                )}
+                {m.body && (
+                  <p
+                    className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-[15px] leading-snug ${
+                      mine ? "rounded-br-md bg-emerald-600 text-white" : m.author_role === "owner" ? "rounded-bl-md bg-gold-400/15 text-cream ring-1 ring-gold-400/30" : "rounded-bl-md bg-slate-800 text-slate-100"
+                    }`}
+                  >
+                    {m.body}
+                  </p>
+                )}
               </div>
             </div>
           );
@@ -148,6 +170,9 @@ export function ChatRoom({
         <div ref={bottom} />
       </div>
 
+      {readOnly ? (
+        <p className="border-t border-slate-800 pt-3 text-center text-sm text-slate-400">This person is no longer a member. You can read the history but not reply.</p>
+      ) : (
       <form
         className="sticky bottom-0 border-t border-slate-800 bg-slate-950 pt-3"
         onSubmit={(e) => {
@@ -156,7 +181,11 @@ export function ChatRoom({
         }}
       >
         {error && <p className="mb-2 rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-300">{error}</p>}
+        <div className="mb-2">
+          <PickedPreview state={media} />
+        </div>
         <div className="flex items-end gap-2">
+          <AttachButton state={media} disabled={pending} />
           <label className="sr-only" htmlFor="chat-draft">Message</label>
           <textarea
             id="chat-draft"
@@ -175,14 +204,15 @@ export function ChatRoom({
           />
           <button
             type="submit"
-            disabled={pending || !draft.trim()}
+            disabled={pending || (!draft.trim() && !media.picked.length)}
             className="min-h-[44px] rounded-xl bg-emerald-500 px-4 font-bold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
           >
-            {pending ? "…" : "Send"}
+            {pending ? (media.progress ? "⏳" : "…") : "Send"}
           </button>
         </div>
         <p className="mt-1.5 text-[11px] text-slate-500">{live ? "● Live" : "Updating every few seconds"}{" · Enter to send, Shift+Enter for a new line"}</p>
       </form>
+      )}
     </div>
   );
 }

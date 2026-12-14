@@ -1,7 +1,7 @@
 import { channelKey, orgLabel, ownerChannelItems, type Channel, type ChannelItem, type ChatMessage, type MemberRow, type UnreadRow } from "@/lib/chat";
 import { createClient } from "@/lib/supabase/server";
 
-const COLUMNS = "id, org, dm_member, author_id, author_name, author_role, body, created_at";
+const COLUMNS = "id, org, dm_member, author_id, author_name, author_role, body, created_at, attachments";
 
 export type { ChannelItem } from "@/lib/chat";
 

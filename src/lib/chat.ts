@@ -52,6 +52,8 @@ export function parseMessage(raw: unknown): { ok: true; value: string } | { ok: 
   return { ok: true, value: body };
 }
 
+import type { Attachment } from "@/lib/media";
+
 export interface ChatMessage {
   id: string;
   org: string | null;
@@ -61,6 +63,8 @@ export interface ChatMessage {
   author_role: "owner" | "board" | "committee" | "tenant";
   body: string;
   created_at: string;
+  /** Photos and videos (0050). Missing on rows from before attachments existed. */
+  attachments?: Attachment[];
 }
 
 export function messageChannelKey(m: Pick<ChatMessage, "org" | "dm_member">): string {
@@ -126,6 +130,8 @@ export interface ChannelItem {
   subtitle: string;
   unread: number;
   lastAt: string | null;
+  /** History you can read but no longer post in (a former member). */
+  readOnly?: boolean;
 }
 
 /** A row of owner_members(): every account, with its role row if it has one. */
@@ -166,5 +172,17 @@ export function ownerChannelItems(members: MemberRow[], unread: Map<string, Unre
     const role = ROLE_NAMES[m.role!];
     return { key, channel: { kind: "dm", member: m.user_id }, title: m.full_name || m.email, subtitle: m.org ? `${role} · ${orgLabel(m.org)}` : role, unread: count(key), lastAt: last(key) };
   });
-  return [...groups.sort(byActivity), ...dms.sort(byActivity)];
+  // Conversations with people who are no longer members stay readable.
+  const known = new Set(dms.map((d) => d.key));
+  const byId = new Map(members.map((m) => [m.user_id, m]));
+  const former: ChannelItem[] = [...unread.keys()]
+    .filter((k) => k.startsWith("dm:") && !known.has(k))
+    .map((key) => {
+      const id = key.slice(3);
+      const who = byId.get(id);
+      if (who && /@tillpayday\.local$/i.test(who.email)) return null;
+      return { key, channel: { kind: "dm", member: id }, title: who?.full_name || who?.email || "Former member", subtitle: "Former member · read only", unread: count(key), lastAt: last(key), readOnly: true } as ChannelItem;
+    })
+    .filter((x): x is ChannelItem => x !== null);
+  return [...groups.sort(byActivity), ...dms.sort(byActivity), ...former.sort(byActivity)];
 }

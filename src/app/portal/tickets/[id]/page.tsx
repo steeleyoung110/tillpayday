@@ -19,7 +19,7 @@ export default async function PortalTicketPage({
   if (!ticket) notFound();
   const { data: comments } = await supabase
     .from("ticket_comments")
-    .select("id, author_id, author_name, author_role, kind, body, created_at")
+    .select("id, author_id, author_name, author_role, kind, body, created_at, attachments")
     .eq("ticket_id", id)
     .order("created_at", { ascending: true });
 
@@ -28,6 +28,9 @@ export default async function PortalTicketPage({
       <Link href="/portal" className="text-sm text-slate-400 hover:text-white">← All requests</Link>
       {sp.new === "1" && (
         <p className="mt-3 rounded-xl bg-emerald-500/15 px-4 py-3 text-sm text-emerald-200">Sent. You&apos;ll get an email when there&apos;s a reply.</p>
+      )}
+      {sp.photos === "failed" && (
+        <p role="alert" className="mt-3 rounded-xl bg-amber-500/15 px-4 py-3 text-sm text-amber-200">Your request was sent, but the photos didn&apos;t upload. Add them below with 📎.</p>
       )}
       <h1 className="mt-3 text-xl font-bold text-white">{ticket.title}</h1>
       <div className="mt-2">
@@ -45,7 +48,7 @@ export default async function PortalTicketPage({
         {ticket.status === "closed" ? (
           <p className="rounded-xl border border-slate-800 p-4 text-sm text-slate-400">This request is closed. If something else comes up, open a new one.</p>
         ) : (
-          <CommentForm ticketId={ticket.id} />
+          <CommentForm ticketId={ticket.id} meId={user.id} />
         )}
       </div>
     </PortalFrame>

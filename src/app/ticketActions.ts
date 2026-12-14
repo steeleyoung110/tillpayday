@@ -12,6 +12,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { appUrl } from "@/lib/appUrl";
 import { sendEmail } from "@/lib/email";
+import { describeAttachments, parseAttachments, ticketFolder } from "@/lib/media";
 import { createClient } from "@/lib/supabase/server";
 import {
   buildAlert,
@@ -48,7 +49,7 @@ async function alert(to: string | null | undefined, event: AlertEvent, path: str
   await sendEmail({ to, ...msg });
 }
 
-export type FormState = { error?: string; ok?: boolean } | null;
+export type FormState = { error?: string; ok?: boolean; id?: string; uid?: string } | null;
 
 // ---------------------------------------------------------------------------
 // Portal: open a request, reply
@@ -78,22 +79,34 @@ export async function createTicket(_prev: FormState, formData: FormData): Promis
 
   await alert(ownerAlertAddress(), { kind: "new_ticket", ticket: data }, `/tickets/${data.id}`, user.email);
   revalidatePath("/portal");
+  // With photos to add, the form uploads them next and then navigates itself.
+  if (formData.get("then") === "upload") return { ok: true, id: data.id, uid: user.id };
   redirect(`/portal/tickets/${data.id}?new=1`);
 }
 
 /** Reply from either side. The owner's replies email the requester; everyone else's email the owner. */
 export async function addComment(_prev: FormState, formData: FormData): Promise<FormState> {
   const ticketId = str(formData, "ticket_id");
-  const parsed = parseComment(formData.get("body"));
-  if (!parsed.ok) return { error: parsed.error };
-
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: ticket } = await supabase.from("tickets").select("id, title, created_by, status").eq("id", ticketId).maybeSingle();
+  let rawAtts: unknown = undefined;
+  try {
+    const j = formData.get("attachments");
+    rawAtts = typeof j === "string" && j ? JSON.parse(j) : undefined;
+  } catch {
+    return { error: "Those photos didn't attach. Try again." };
+  }
+  const atts = parseAttachments(rawAtts, ticketFolder(ticketId, user.id));
+  if (!atts.ok) return { error: atts.error };
+  const rawBody = String(formData.get("body") ?? "").trim();
+  const parsed = rawBody || !atts.value.length ? parseComment(rawBody) : ({ ok: true, value: "" } as const);
+  if (!parsed.ok) return { error: parsed.error };
+
+  const { data: ticket } = await supabase.from("tickets").select("id, title, created_by, status, created_at").eq("id", ticketId).maybeSingle();
   if (!ticket) return { error: "That request isn't available." };
   if (ticket.status === "closed") {
     const { data: owner } = await supabase.rpc("is_owner");
@@ -102,13 +115,23 @@ export async function addComment(_prev: FormState, formData: FormData): Promise<
 
   const { data: comment, error } = await supabase
     .from("ticket_comments")
-    .insert({ ticket_id: ticketId, body: parsed.value, author_id: user.id })
+    .insert({ ticket_id: ticketId, body: parsed.value, attachments: atts.value, author_id: user.id })
     .select("author_name, author_role")
     .single();
   if (error || !comment) return { error: error?.message ?? "That didn't send — try again." };
 
-  const event: AlertEvent = { kind: "comment", ticket: { id: ticket.id, title: ticket.title }, author: comment.author_name, body: parsed.value };
-  if (comment.author_role === "owner") {
+  const pics = describeAttachments(atts.value);
+  const event: AlertEvent = {
+    kind: "comment",
+    ticket: { id: ticket.id, title: ticket.title },
+    author: comment.author_name,
+    body: [parsed.value, pics && `(added ${pics})`].filter(Boolean).join(" "),
+  };
+  // Photos sent with a brand-new request already came with its "new request" email.
+  const withNewRequest = !parsed.value && ticket.created_by === user.id && Date.now() - Date.parse(ticket.created_at) < 10 * 60_000;
+  if (withNewRequest) {
+    // no second email
+  } else if (comment.author_role === "owner") {
     if (ticket.created_by !== user.id) {
       await alert(await memberEmail(supabase, ticket.created_by), event, `/portal/tickets/${ticket.id}`, user.email);
     }

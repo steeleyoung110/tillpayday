@@ -1,5 +1,7 @@
 import { CATEGORY_LABELS, TICKET_STATUS_LABELS, TICKET_STATUS_TONES, ago, type TicketCategory, type TicketStatus, type TicketUrgency } from "@/lib/tickets";
 import type { Role } from "@/lib/roles";
+import { MediaGallery } from "@/components/media/MediaGallery";
+import { readAttachments } from "@/lib/media";
 
 export function StatusChip({ status }: { status: TicketStatus }) {
   return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${TICKET_STATUS_TONES[status]}`}>{TICKET_STATUS_LABELS[status]}</span>;
@@ -23,6 +25,7 @@ export interface CommentRow {
   kind: "comment" | "status";
   body: string;
   created_at: string;
+  attachments?: unknown;
 }
 
 /** The conversation. `meId` right-aligns your own messages like a chat. */
@@ -51,8 +54,11 @@ export function Thread({
         c.kind === "status" ? (
           <li key={c.id} className="text-center text-xs text-slate-400">{`${c.body} · ${ago(c.created_at, now)}`}</li>
         ) : (
-          <li key={c.id}>
-            <div className={bubble(c.author_id === meId)}>{c.body}</div>
+          <li key={c.id} className="space-y-1">
+            {readAttachments(c.attachments).length > 0 && (
+              <MediaGallery items={readAttachments(c.attachments)} align={c.author_id === meId ? "end" : "start"} />
+            )}
+            {c.body && <div className={bubble(c.author_id === meId)}>{c.body}</div>}
             <p className={`mt-1 text-xs text-slate-400 ${c.author_id === meId ? "text-right" : ""}`}>
               {`${c.author_id === meId ? "You" : c.author_role === "owner" ? `${c.author_name} (owner)` : c.author_name} · ${ago(c.created_at, now)}`}
             </p>
