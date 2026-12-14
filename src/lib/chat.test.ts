@@ -1,0 +1,104 @@
+import { describe, expect, it } from "vitest";
+import {
+  channelColumns,
+  channelKey,
+  dayLabel,
+  mergeMessages,
+  messageChannelKey,
+  orgLabel,
+  parseChannel,
+  parseMessage,
+  toViews,
+  totalUnread,
+  type ChatMessage,
+} from "./chat";
+
+const U = "d84567f3-bb17-4c55-b1ff-8e4cfb4c13be";
+const msg = (over: Partial<ChatMessage>): ChatMessage => ({
+  id: "m1",
+  org: "innovation-hub",
+  dm_member: null,
+  author_id: "a",
+  author_name: "Ann",
+  author_role: "committee",
+  body: "hi",
+  created_at: "2026-12-14T15:00:00Z",
+  ...over,
+});
+
+describe("channels", () => {
+  it("parses org and dm keys and round-trips", () => {
+    expect(parseChannel("org:innovation-hub")).toEqual({ kind: "org", org: "innovation-hub" });
+    expect(parseChannel(`dm:${U.toUpperCase()}`)).toEqual({ kind: "dm", member: U });
+    expect(channelKey({ kind: "org", org: "a-b" })).toBe("org:a-b");
+    expect(channelKey({ kind: "dm", member: U })).toBe(`dm:${U}`);
+  });
+  it("rejects junk", () => {
+    for (const k of [null, "", "org:", "org:Bad Name", "org:-x", "dm:nope", "x:y", `dm:${U}x`]) expect(parseChannel(k), String(k)).toBeNull();
+  });
+  it("maps to insert columns and back", () => {
+    expect(channelColumns({ kind: "org", org: "hoa" })).toEqual({ org: "hoa", dm_member: null });
+    expect(channelColumns({ kind: "dm", member: U })).toEqual({ org: null, dm_member: U });
+    expect(messageChannelKey({ org: null, dm_member: U })).toBe(`dm:${U}`);
+    expect(messageChannelKey({ org: "hoa", dm_member: null })).toBe("org:hoa");
+  });
+  it("labels associations", () => {
+    expect(orgLabel("innovation-hub")).toBe("Innovation Hub");
+    expect(orgLabel("maple-hoa-2")).toBe("Maple Hoa 2");
+  });
+});
+
+describe("parseMessage", () => {
+  it("trims, normalizes newlines, bounds length", () => {
+    expect(parseMessage("  hi\r\nthere ")).toEqual({ ok: true, value: "hi\nthere" });
+    expect(parseMessage("   ").ok).toBe(false);
+    expect(parseMessage(5).ok).toBe(false);
+    expect(parseMessage("x".repeat(4001)).ok).toBe(false);
+    expect(parseMessage("x".repeat(4000)).ok).toBe(true);
+  });
+});
+
+describe("mergeMessages", () => {
+  it("dedupes by id and sorts oldest first", () => {
+    const a = msg({ id: "a", created_at: "2026-12-14T10:00:00Z" });
+    const b = msg({ id: "b", created_at: "2026-12-14T09:00:00Z" });
+    const a2 = { ...a, body: "edited copy" };
+    expect(mergeMessages([a], [b, a2]).map((m) => [m.id, m.body])).toEqual([["b", "hi"], ["a", "edited copy"]]);
+  });
+});
+
+describe("views", () => {
+  const now = new Date("2026-12-14T18:00:00Z");
+  it("labels days", () => {
+    expect(dayLabel("2026-12-14T08:00:00Z", now, "UTC")).toBe("Today");
+    expect(dayLabel("2026-12-13T08:00:00Z", now, "UTC")).toBe("Yesterday");
+    expect(dayLabel("2026-12-01T08:00:00Z", now, "UTC")).toBe("Tue, Dec 1");
+  });
+  it("groups runs by author within 5 minutes and marks day breaks", () => {
+    const v = toViews(
+      [
+        msg({ id: "1", author_id: "a", created_at: "2026-12-13T10:00:00Z" }),
+        msg({ id: "2", author_id: "a", created_at: "2026-12-14T10:00:00Z" }),
+        msg({ id: "3", author_id: "a", created_at: "2026-12-14T10:03:00Z" }),
+        msg({ id: "4", author_id: "a", created_at: "2026-12-14T10:20:00Z" }),
+        msg({ id: "5", author_id: "b", created_at: "2026-12-14T10:21:00Z" }),
+      ],
+      now,
+      "UTC",
+    );
+    expect(v.map((m) => [m.id, m.showAuthor, m.dayLabel])).toEqual([
+      ["1", true, "Yesterday"],
+      ["2", true, "Today"],
+      ["3", false, null],
+      ["4", true, null],
+      ["5", true, null],
+    ]);
+  });
+});
+
+describe("totalUnread", () => {
+  it("sums, tolerating nulls and string counts from PostgREST bigints", () => {
+    expect(totalUnread(null)).toBe(0);
+    expect(totalUnread([{ channel: "a", unread: 2, last_at: null }, { channel: "b", unread: "3" as unknown as number, last_at: null }])).toBe(5);
+  });
+});

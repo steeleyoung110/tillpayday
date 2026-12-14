@@ -1,6 +1,8 @@
 import { headers } from "next/headers";
 import { AppShellFrame, type NavKey } from "@/components/AppShell";
 import { ROLE_HEADER } from "@/lib/roles";
+import { chatUnreadTotal } from "@/lib/chatData";
+import { createClient } from "@/lib/supabase/server";
 import { ownerInboxCount } from "@/lib/ticketInbox";
 
 /**
@@ -10,9 +12,9 @@ import { ownerInboxCount } from "@/lib/ticketInbox";
  */
 export async function AppShell({ active, children }: { active: NavKey; children: React.ReactNode }) {
   const isOwner = (await headers()).get(ROLE_HEADER) === "owner";
-  const inboxCount = isOwner ? await ownerInboxCount() : 0;
+  const [inboxCount, chatCount] = isOwner ? await Promise.all([ownerInboxCount(), createClient().then(chatUnreadTotal)]) : [0, 0];
   return (
-    <AppShellFrame active={active} showPeople={isOwner} inboxCount={inboxCount}>
+    <AppShellFrame active={active} showPeople={isOwner} inboxCount={inboxCount} chatCount={chatCount}>
       {children}
     </AppShellFrame>
   );

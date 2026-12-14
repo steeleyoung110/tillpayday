@@ -67,7 +67,7 @@ export function redirectFor(role: Role | null | undefined, path: string): string
   const inPortal = path === "/portal" || path.startsWith("/portal/");
   if (isPortalRole(role)) return inPortal ? null : "/portal";
   if (inPortal) return "/";
-  const ownerOnly = ["/people", "/tickets"].some((p) => path === p || path.startsWith(`${p}/`));
+  const ownerOnly = ["/people", "/tickets", "/chat"].some((p) => path === p || path.startsWith(`${p}/`));
   if (ownerOnly && role !== "owner") return "/";
   return null;
 }

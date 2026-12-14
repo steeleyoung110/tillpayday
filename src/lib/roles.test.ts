@@ -29,7 +29,7 @@ describe("where people land", () => {
 });
 
 describe("redirectFor — the role-aware shell", () => {
-  const ownerScreens = ["/", "/board", "/board/rent", "/properties", "/properties/abc", "/stocks", "/stocks/dividends", "/report", "/settings", "/people", "/tickets", "/tickets/abc"];
+  const ownerScreens = ["/", "/board", "/board/rent", "/properties", "/properties/abc", "/stocks", "/stocks/dividends", "/report", "/settings", "/people", "/tickets", "/tickets/abc", "/chat"];
 
   for (const role of ["tenant", "board", "committee"] as const) {
     it(`${role}: every owner screen bounces to /portal`, () => {
@@ -54,6 +54,7 @@ describe("redirectFor — the role-aware shell", () => {
     expect(redirectFor("owner", "/people")).toBeNull();
     expect(redirectFor("owner", "/tickets")).toBeNull();
     expect(redirectFor("owner", "/tickets/abc")).toBeNull();
+    expect(redirectFor("owner", "/chat")).toBeNull();
     expect(redirectFor("owner", "/portal")).toBe("/");
     expect(redirectFor("owner", "/portal/tickets/abc")).toBe("/");
   });

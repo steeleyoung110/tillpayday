@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PortalFrame } from "@/components/tickets/PortalFrame";
 import { MetaChips } from "@/components/tickets/TicketBits";
+import { chatUnreadTotal } from "@/lib/chatData";
 import { portalSession } from "@/lib/portalSession";
 import { ROLE_LABELS } from "@/lib/roles";
 import { OPEN_STATUSES, ago, type TicketRow } from "@/lib/tickets";
@@ -17,6 +18,7 @@ export default async function PortalPage() {
     .select("id, title, category, urgency, status, author_name, created_by, last_activity_at, last_activity_by")
     .order("last_activity_at", { ascending: false })
     .limit(200);
+  const chatUnread = await chatUnreadTotal(supabase);
   const tickets = (data ?? []) as Pick<TicketRow, "id" | "title" | "category" | "urgency" | "status" | "author_name" | "created_by" | "last_activity_at" | "last_activity_by">[];
   const open = tickets.filter((t) => OPEN_STATUSES.includes(t.status));
   const done = tickets.filter((t) => !OPEN_STATUSES.includes(t.status));
@@ -59,6 +61,17 @@ export default async function PortalPage() {
         <Link href="/portal/new" className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-4 py-4 text-base font-bold text-slate-950 transition hover:bg-emerald-400">
           <span aria-hidden>＋</span>
           {role === "tenant" ? "Report an issue or ask a question" : "Raise an item"}
+        </Link>
+
+        <Link href="/portal/chat" className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-4 transition hover:border-slate-600">
+          <span className="text-2xl" aria-hidden>💬</span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-white">Messages</span>
+            <span className="block text-sm text-slate-400">{shared && org ? "Your group chat and the owner" : "Chat with the owner"}</span>
+          </span>
+          {chatUnread > 0 && (
+            <span className="rounded-full bg-gold-400 px-2 text-xs font-bold leading-5 text-slate-950" aria-label={`${chatUnread} unread`}>{chatUnread > 99 ? "99+" : chatUnread}</span>
+          )}
         </Link>
 
         <section className="space-y-3">

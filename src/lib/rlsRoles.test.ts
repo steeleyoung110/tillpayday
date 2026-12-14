@@ -68,6 +68,9 @@ export const ROLE_TABLES = ["user_roles", "invites", "access_requests"] as const
 /** Shared by role (13C): covered by rlsTickets.test.ts. */
 export const TICKET_TABLES = ["tickets", "ticket_comments"] as const;
 
+/** Shared by role (13D): covered by rlsChat.test.ts. */
+export const CHAT_TABLES = ["chat_messages", "chat_reads"] as const;
+
 const ROLE_USERS = [
   { label: "tenant", email: USER_TENANT, role: "tenant", org: null },
   { label: "board", email: USER_BOARD, role: "board", org: "rls-probe" },
@@ -281,9 +284,9 @@ describe.runIf(configured)("roles — portal accounts read none of the owner's d
       const { data, error } = await clients.get("tenant")!.rpc("rls_table_inventory");
       expect(error).toBeNull();
       const rows = data as { table_name: string; kind: string; rls_enabled: boolean }[];
-      const known = new Set<string>([...PERSONAL_TABLES, ...ROLE_TABLES, ...TICKET_TABLES]);
+      const known = new Set<string>([...PERSONAL_TABLES, ...ROLE_TABLES, ...TICKET_TABLES, ...CHAT_TABLES]);
       const unclassified = rows.filter((r) => !known.has(r.table_name)).map((r) => r.table_name);
-      expect(unclassified, "add new tables to PERSONAL_TABLES, ROLE_TABLES or TICKET_TABLES (and test them)").toEqual([]);
+      expect(unclassified, "add new tables to PERSONAL_TABLES, ROLE_TABLES, TICKET_TABLES or CHAT_TABLES (and test them)").toEqual([]);
       expect(rows.filter((r) => r.kind !== "table").map((r) => r.table_name)).toEqual([]);
       expect(rows.filter((r) => !r.rls_enabled).map((r) => r.table_name)).toEqual([]);
     });

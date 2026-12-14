@@ -9,12 +9,13 @@ import { Wordmark } from "@/components/Wordmark";
  * desktop, bottom tab bar on mobile.
  */
 
-export type NavKey = "dashboard" | "board" | "requests" | "properties" | "stocks" | "people" | "settings";
+export type NavKey = "dashboard" | "board" | "requests" | "chat" | "properties" | "stocks" | "people" | "settings";
 
 const ITEMS: { key: NavKey; href: string; label: string; icon: string }[] = [
   { key: "dashboard", href: "/", label: "Dashboard", icon: "📊" },
   { key: "board", href: "/board", label: "Board", icon: "📋" },
   { key: "requests", href: "/tickets", label: "Requests", icon: "📨" },
+  { key: "chat", href: "/chat", label: "Messages", icon: "💬" },
   { key: "properties", href: "/properties", label: "Properties", icon: "🏠" },
   { key: "stocks", href: "/stocks", label: "Stocks", icon: "📈" },
   { key: "people", href: "/people", label: "People", icon: "👥" },
@@ -29,6 +30,7 @@ export function AppShellFrame({
   active,
   showPeople = false,
   inboxCount = 0,
+  chatCount = 0,
   children,
 }: {
   active: NavKey;
@@ -36,17 +38,21 @@ export function AppShellFrame({
   showPeople?: boolean;
   /** Unread requests, shown as a badge on Requests. */
   inboxCount?: number;
+  /** Unread chat messages, shown as a badge on Messages. */
+  chatCount?: number;
   children: React.ReactNode;
 }) {
-  const items = ITEMS.filter((i) => (i.key !== "people" && i.key !== "requests") || showPeople);
+  const items = ITEMS.filter((i) => !["people", "requests", "chat"].includes(i.key) || showPeople);
   // Seven tabs don't fit a phone: People lives under Settings there.
   const mobileItems = items.filter((i) => i.key !== "people");
-  const badge = (key: NavKey, cls: string) =>
-    key === "requests" && inboxCount > 0 ? (
-      <span className={`rounded-full bg-red-500 px-1.5 text-[10px] font-bold leading-4 text-white ${cls}`} aria-label={`${inboxCount} unread`}>
-        {inboxCount > 99 ? "99+" : inboxCount}
+  const badge = (key: NavKey, cls: string) => {
+    const n = key === "requests" ? inboxCount : key === "chat" ? chatCount : 0;
+    return n > 0 ? (
+      <span className={`rounded-full bg-red-500 px-1.5 text-[10px] font-bold leading-4 text-white ${cls}`} aria-label={`${n} unread`}>
+        {n > 99 ? "99+" : n}
       </span>
     ) : null;
+  };
   return (
     <div className="min-h-screen bg-slate-950">
       {/* Hidden until focused: lets keyboard users jump the nav. */}
