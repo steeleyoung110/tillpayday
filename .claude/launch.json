@@ -9,14 +9,14 @@
       "autoPort": true
     },
     {
-      "name": "till-payday-dev",
+      "name": "lodgebook-dev",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 3000,
       "autoPort": true
     },
     {
-      "name": "till-payday-prod",
+      "name": "lodgebook-prod",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "start"],
       "port": 3000,

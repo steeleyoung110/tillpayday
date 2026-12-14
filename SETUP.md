@@ -1,4 +1,4 @@
-# Till Payday — production setup checklist
+# Lodgebook — production setup checklist
 
 Everything the app's code is already wired for, but that needs an account
 owner (you, Steele) to configure. Each item is independent; the app degrades

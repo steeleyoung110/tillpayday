@@ -18,13 +18,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Property Log",
+  title: "Lodgebook",
   description:
     "Your properties, rents, and expenses — one at a time or all together, with honest yearly numbers.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Property Log",
+    title: "Lodgebook",
   },
 };
 

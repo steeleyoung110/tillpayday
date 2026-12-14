@@ -10,7 +10,7 @@ export default function PrivacyPage() {
         </Link>
         <h1 className="mt-4 text-3xl font-black text-white">Privacy Policy</h1>
         <p className="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-6 text-slate-400">
-          Coming soon. The short version today: the only data in Till Payday is
+          Coming soon. The short version today: the only data in Lodgebook is
           what you type in yourself, and you can edit or delete it at any time —
           see{" "}
           <Link href="/legal" className="text-emerald-300 hover:text-emerald-200">

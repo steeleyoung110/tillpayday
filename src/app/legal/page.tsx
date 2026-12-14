@@ -7,15 +7,15 @@ export default function AboutLegalPage() {
     <main className="min-h-screen bg-slate-950 pb-8">
       <div className="mx-auto max-w-3xl px-6 pt-10">
         <Link href="/" className="text-sm text-slate-400 transition hover:text-slate-300">
-          ← Back to Till Payday
+          ← Back to Lodgebook
         </Link>
-        <h1 className="mt-4 text-3xl font-black text-white">About Till Payday</h1>
+        <h1 className="mt-4 text-3xl font-black text-white">About Lodgebook</h1>
 
         <div className="mt-8 space-y-6 text-slate-300">
           <section>
             <h2 className="font-bold text-white">What this app is.</h2>
             <p className="mt-1 leading-relaxed">
-              Till Payday is an educational budgeting and money-simulation
+              Lodgebook is an educational budgeting and money-simulation
               tool. It exists to help you build better money habits by letting
               you practice: you enter your own numbers, and the app illustrates
               how choices like bucketing a paycheck, skipping a purchase, or
@@ -26,7 +26,7 @@ export default function AboutLegalPage() {
           <section>
             <h2 className="font-bold text-white">What this app is not.</h2>
             <p className="mt-1 leading-relaxed">
-              Till Payday is not a bank, a financial institution, a broker, or
+              Lodgebook is not a bank, a financial institution, a broker, or
               a financial advisor. Nothing in this app is financial,
               investment, legal, tax, or accounting advice, and nothing here is
               a recommendation to buy, sell, save, borrow, pay off, or invest
@@ -43,7 +43,7 @@ export default function AboutLegalPage() {
             </h2>
             <p className="mt-1 leading-relaxed">
               Every chart, projection, &ldquo;safe to spend&rdquo; figure,
-              payoff timeline, and growth curve in Till Payday is a simplified
+              payoff timeline, and growth curve in Lodgebook is a simplified
               educational illustration calculated from numbers you entered and
               assumptions you chose. Real life includes taxes, fees, rate
               changes, market movements, and surprises that these simulations
@@ -58,7 +58,7 @@ export default function AboutLegalPage() {
               Your money never touches this app.
             </h2>
             <p className="mt-1 leading-relaxed">
-              Till Payday does not connect to your bank, hold funds, move
+              Lodgebook does not connect to your bank, hold funds, move
               money, or process payments. There is nothing to link and nothing
               we can access. Everything in the app is information you typed in
               yourself, and you can edit or delete it at any time.
@@ -71,7 +71,7 @@ export default function AboutLegalPage() {
               The app is provided as-is. While we work to keep the math
               accurate, we don&apos;t guarantee that the app is error-free, and
               we aren&apos;t responsible for financial decisions made based on
-              it. Using Till Payday means you understand its projections are
+              it. Using Lodgebook means you understand its projections are
               educational tools, not professional guidance.
             </p>
           </section>

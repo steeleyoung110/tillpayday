@@ -1,5 +1,5 @@
 /**
- * Till Payday service worker.
+ * Lodgebook service worker.
  *
  * The dashboard is live, per-user data — never served stale. The strategy:
  *  - navigations: network first; if the network is gone, show the branded
@@ -36,7 +36,7 @@ self.addEventListener("activate", (event) => {
 
 // Web push: show the notification, and focus/open the app on tap.
 self.addEventListener("push", (event) => {
-  let data = { title: "Till Payday", body: "", url: "/" };
+  let data = { title: "Lodgebook", body: "", url: "/" };
   try {
     data = { ...data, ...event.data.json() };
   } catch {

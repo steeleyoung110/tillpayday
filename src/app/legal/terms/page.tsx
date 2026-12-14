@@ -14,7 +14,7 @@ export default function TermsPage() {
           <Link href="/legal" className="text-emerald-300 hover:text-emerald-200">
             About &amp; Legal page
           </Link>{" "}
-          explains what Till Payday is and isn&apos;t.
+          explains what Lodgebook is and isn&apos;t.
         </p>
       </div>
       <LegalFooter />

@@ -1,4 +1,4 @@
-# Till Payday 💵
+# Lodgebook
 
 Plan your paychecks, split them into buckets, and see your savings 12 months into
 the future — including "what if I bought this?" previews.

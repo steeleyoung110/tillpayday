@@ -27,7 +27,7 @@ export function ErrorPanel({
 }) {
   useEffect(() => {
     // Developers get the detail; users get a sentence.
-    console.error("Till Payday error:", error);
+    console.error("Lodgebook error:", error);
   }, [error]);
 
   return (

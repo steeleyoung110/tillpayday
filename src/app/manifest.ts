@@ -1,14 +1,14 @@
 import type { MetadataRoute } from "next";
 
 /**
- * Web app manifest — makes Property Log installable ("Add to Home Screen")
+ * Web app manifest — makes Lodgebook installable ("Add to Home Screen")
  * with a full-screen, branded app feel. Served at /manifest.webmanifest and
  * linked automatically by Next.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Property Log",
-    short_name: "Property Log",
+    name: "Lodgebook",
+    short_name: "Lodgebook",
     description:
       "Your properties, rents, and expenses — one at a time or all together, with honest yearly numbers.",
     start_url: "/",

@@ -3,6 +3,7 @@ import { GOOGLE_SIGN_IN_ENABLED } from "@/lib/features";
 import { LegalFooter } from "@/components/LegalFooter";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { SetupNotice } from "@/components/SetupNotice";
+import { Wordmark } from "@/components/Wordmark";
 
 export default async function LoginPage({
   searchParams,
@@ -19,8 +20,8 @@ export default async function LoginPage({
     <main className="flex min-h-screen flex-col items-center justify-center bg-slate-950 p-6">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-white">
-            Property <span className="text-emerald-400">Log</span>
+          <h1 className="text-3xl">
+            <Wordmark />
           </h1>
           <p className="mt-2 text-sm text-slate-400">
             Your properties, rents, and expenses — honest yearly numbers.

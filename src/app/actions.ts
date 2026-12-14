@@ -8,6 +8,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { appUrl } from "@/lib/appUrl";
 
 function str(form: FormData, key: string): string {
   return String(form.get(key) ?? "").trim();
@@ -52,7 +53,7 @@ export async function signInWithGoogle() {
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${origin}/auth/callback` },
+    options: { redirectTo: `${appUrl(origin)}/auth/callback` },
   });
   if (error) redirect(`/login?error=${encodeURIComponent(error.message)}`);
   redirect(data.url);

@@ -30,7 +30,7 @@ export default function GlobalError({
       >
         <div style={{ maxWidth: "32rem" }}>
           <h1 style={{ fontSize: "1.4rem", margin: 0, color: "#fcd34d" }}>
-            Till Payday didn&apos;t load properly.
+            Lodgebook didn&apos;t load properly.
           </h1>
           <p style={{ marginTop: ".75rem", lineHeight: 1.5, color: "#cbd5e1" }}>
             Your numbers are safe — nothing was changed or lost. This is the app

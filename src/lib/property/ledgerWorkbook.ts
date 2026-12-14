@@ -39,7 +39,7 @@ export async function buildLedgerWorkbook(input: {
 }): Promise<ArrayBuffer> {
   const { property, units, leases, tenants, payments, schedules, todayISO } = input;
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Property Log";
+  wb.creator = "Lodgebook";
   wb.created = new Date();
   const tenantName = new Map(tenants.map((t) => [t.id, t.full_name]));
   const unitLabel = new Map(units.map((u) => [u.id, u.label]));

@@ -1,10 +1,12 @@
+import { Wordmark } from "@/components/Wordmark";
+
 /** Shown when the Supabase environment variables are missing. */
 export function SetupNotice() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-950 p-6">
       <div className="w-full max-w-xl rounded-2xl border border-slate-800 bg-slate-900 p-8">
         <h1 className="text-2xl font-bold text-white">
-          Till <span className="text-emerald-400">Payday</span> — almost ready
+          <Wordmark /> — almost ready
         </h1>
         <p className="mt-3 text-slate-300">
           The app is built, but it isn&apos;t connected to a Supabase project yet.

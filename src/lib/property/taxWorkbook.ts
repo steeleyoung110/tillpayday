@@ -39,7 +39,7 @@ export async function buildTaxWorkbook(
     (p) => p.income || p.deductions || p.capital || p.closing || p.mortgagePaid || !data.properties.find((x) => x.id === p.propertyId)?.is_archived,
   );
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Property Log";
+  wb.creator = "Lodgebook";
   wb.created = new Date();
 
   // --- Summary ---------------------------------------------------------------
@@ -59,7 +59,7 @@ export async function buildTaxWorkbook(
     "Mortgage with no split logged",
   ];
   sum.addRow([`Rental property tax pack — ${year}`]).font = { bold: true, size: 14 };
-  sum.addRow([`Prepared ${today} from Property Log. Cash basis: income on the day it arrived, expenses on the day paid. Not tax advice — for your preparer to review alongside QuickBooks.`]).font = NOTE;
+  sum.addRow([`Prepared ${today} from Lodgebook. Cash basis: income on the day it arrived, expenses on the day paid. Not tax advice — for your preparer to review alongside QuickBooks.`]).font = NOTE;
   sum.addRow([]);
   header(sum.addRow(cols));
   const firstDataRow = sum.rowCount + 1;

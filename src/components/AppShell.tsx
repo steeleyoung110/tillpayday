@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NavLink } from "@/components/NavLink";
+import { Wordmark } from "@/components/Wordmark";
 
 /**
  * App navigation frame: Dashboard (all properties combined), Board (tasks
@@ -36,8 +37,8 @@ export function AppShell({
         aria-label="Main navigation"
         className="fixed inset-y-0 left-0 z-40 hidden w-52 flex-col border-r border-slate-800 bg-slate-900/60 p-4 md:flex"
       >
-        <Link href="/" className="px-2 text-xl font-bold text-white">
-          Property <span className="text-emerald-400">Log</span>
+        <Link href="/" className="px-2 text-xl">
+          <Wordmark />
         </Link>
         <nav className="mt-8 flex flex-col gap-1">
           {ITEMS.map((item) => (
@@ -60,8 +61,8 @@ export function AppShell({
 
       {/* Mobile top brand strip */}
       <header className="border-b border-slate-800 py-3 text-center md:hidden">
-        <Link href="/" className="text-lg font-bold text-white">
-          Property <span className="text-emerald-400">Log</span>
+        <Link href="/" className="text-lg">
+          <Wordmark />
         </Link>
       </header>
 

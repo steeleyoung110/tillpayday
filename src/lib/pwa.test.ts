@@ -9,9 +9,9 @@ const root = (p: string) =>
 describe("PWA manifest", () => {
   const m = manifest();
 
-  it("carries the Property Log identity and brand colors", () => {
-    expect(m.name).toBe("Property Log");
-    expect(m.short_name).toBe("Property Log");
+  it("carries the Lodgebook identity and brand colors", () => {
+    expect(m.name).toBe("Lodgebook");
+    expect(m.short_name).toBe("Lodgebook");
     expect(m.theme_color).toBe("#123F3C"); // deep teal
     expect(m.background_color).toBe("#123F3C");
   });
