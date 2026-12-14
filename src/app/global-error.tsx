@@ -22,8 +22,8 @@ export default function GlobalError({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#020617",
-          color: "#e2e8f0",
+          background: "#0b2725",
+          color: "#e4e1d4",
           fontFamily: "system-ui, sans-serif",
           padding: "1.5rem",
         }}
@@ -32,7 +32,7 @@ export default function GlobalError({
           <h1 style={{ fontSize: "1.4rem", margin: 0, color: "#fcd34d" }}>
             Lodgebook didn&apos;t load properly.
           </h1>
-          <p style={{ marginTop: ".75rem", lineHeight: 1.5, color: "#cbd5e1" }}>
+          <p style={{ marginTop: ".75rem", lineHeight: 1.5, color: "#c4d2cb" }}>
             Your numbers are safe — nothing was changed or lost. This is the app
             failing to start, not your budget.
           </p>
@@ -40,8 +40,8 @@ export default function GlobalError({
             <button
               onClick={reset}
               style={{
-                background: "#10b981",
-                color: "#020617",
+                background: "#43ad80",
+                color: "#0b2725",
                 border: "none",
                 borderRadius: ".5rem",
                 padding: ".6rem 1rem",
@@ -54,8 +54,8 @@ export default function GlobalError({
             <a
               href="/"
               style={{
-                border: "1px solid #475569",
-                color: "#cbd5e1",
+                border: "1px solid #47706a",
+                color: "#c4d2cb",
                 borderRadius: ".5rem",
                 padding: ".6rem 1rem",
                 textDecoration: "none",

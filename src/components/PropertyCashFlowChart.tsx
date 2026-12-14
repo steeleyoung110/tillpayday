@@ -39,12 +39,12 @@ export function PropertyCashFlowChart({ months }: { months: MonthFinance[] }) {
         <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
           <XAxis
             dataKey="name"
-            tick={{ fill: "#94a3b8", fontSize: 11 }}
-            axisLine={{ stroke: "#334155" }}
+            tick={{ fill: "#98afa9", fontSize: 11 }}
+            axisLine={{ stroke: "#2a5a55" }}
             tickLine={false}
           />
           <YAxis
-            tick={{ fill: "#94a3b8", fontSize: 11 }}
+            tick={{ fill: "#98afa9", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v: number) => fmt(v)}
@@ -53,22 +53,22 @@ export function PropertyCashFlowChart({ months }: { months: MonthFinance[] }) {
           <Tooltip
             formatter={(value) => fmt(Number(value))}
             contentStyle={{
-              backgroundColor: "#0f172a",
-              border: "1px solid #334155",
+              backgroundColor: "#123f3c",
+              border: "1px solid #2a5a55",
               borderRadius: 12,
-              color: "#e2e8f0",
+              color: "#e4e1d4",
               fontSize: 12,
             }}
             cursor={{ fill: "rgba(148, 163, 184, 0.08)" }}
           />
-          <ReferenceLine y={0} stroke="#475569" />
+          <ReferenceLine y={0} stroke="#47706a" />
           {/* Pending (purple) stacks on top of real rent: the bar's full
               height is what the month COULD bring; the green part is what's
               actually landed. Purple counts toward no other number. */}
           <Bar
             dataKey="Rent in"
             stackId="in"
-            fill="#34d399"
+            fill="#6fc69a"
             radius={hasPending ? [0, 0, 0, 0] : [3, 3, 0, 0]}
             maxBarSize={22}
           />

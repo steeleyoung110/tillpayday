@@ -56,7 +56,7 @@ export function AppShellFrame({
               active={active === item.key}
               className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
                 active === item.key
-                  ? "bg-emerald-500/15 text-emerald-300"
+                  ? "bg-gold-400/15 text-gold-300"
                   : "text-slate-400 hover:bg-slate-800/60 hover:text-white"
               }`}
             >
@@ -91,7 +91,7 @@ export function AppShellFrame({
             href={item.href}
             active={active === item.key}
             className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold transition ${
-              active === item.key ? "text-emerald-300" : "text-slate-400"
+              active === item.key ? "text-gold-300" : "text-slate-400"
             }`}
           >
             <span className="text-lg" aria-hidden>

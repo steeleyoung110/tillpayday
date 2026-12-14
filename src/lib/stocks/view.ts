@@ -180,7 +180,7 @@ export function mergeHoldings(lists: Holding[][]): Holding[] {
  * order — slices take them biggest first; anything past eight is "Other".
  */
 export const SERIES_COLORS = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#008300", "#9085e9", "#e66767"];
-export const OTHER_COLOR = "#64748b";
+export const OTHER_COLOR = "#6e8f89";
 
 export interface Slice {
   label: string;

@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0b2725;
+  --foreground: #f4eee1;
 }
 
 @theme inline {
@@ -12,10 +12,49 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Lodgebook palette. The whole app is written with Tailwind's slate (neutrals)
+   and emerald (positive / primary action) classes; re-pointing those two
+   scales here turns every screen deep teal + cream without touching each
+   component. Red, rose, orange and amber are deliberately left stock: they
+   mean overdue and due-soon everywhere. Gold is the brand accent (focus,
+   active navigation, the "book" in the wordmark). */
+@theme {
+  --color-slate-50: #faf7f0;
+  --color-slate-100: #f4eee1; /* brand cream */
+  --color-slate-200: #e4e1d4;
+  --color-slate-300: #c4d2cb;
+  --color-slate-400: #98afa9;
+  --color-slate-500: #6e8f89;
+  --color-slate-600: #47706a;
+  --color-slate-700: #2a5a55;
+  --color-slate-800: #1b4a46;
+  --color-slate-900: #123f3c; /* brand teal */
+  --color-slate-950: #0b2725;
+
+  --color-emerald-100: #e2f5ea;
+  --color-emerald-200: #c3ebd4;
+  --color-emerald-300: #9fd9b8;
+  --color-emerald-400: #6fc69a;
+  --color-emerald-500: #43ad80;
+  --color-emerald-600: #2f8f68;
+  --color-emerald-700: #246f51;
+
+  --color-teal-200: #c2ebe2;
+  --color-teal-300: #8fd6c8;
+  --color-teal-400: #5cbfae;
+  --color-teal-500: #3a9f8f;
+
+  --color-gold-200: #f6dca6;
+  --color-gold-300: #f0c670;
+  --color-gold-400: #e4a93c; /* brand gold */
+  --color-gold-500: #c98f25;
+  --color-cream: #f4eee1;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0b2725;
+    --foreground: #f4eee1;
   }
 }
 
@@ -56,7 +95,7 @@ body {
    so the app is fully navigable without a pointer and nobody ever loses
    track of where they are. */
 :focus-visible {
-  outline: 2px solid #34d399;
+  outline: 2px solid #e4a93c;
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -73,8 +112,8 @@ body {
   left: 0.5rem;
   top: 0.5rem;
   padding: 0.5rem 0.75rem;
-  background: #10b981;
-  color: #020617;
+  background: #e4a93c;
+  color: #0b2725;
   font-weight: 700;
   border-radius: 0.5rem;
 }
