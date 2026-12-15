@@ -8,6 +8,7 @@
 
 import { parseChannel, type ChatMessage } from "@/lib/chat";
 import { parsePollDraft, type Poll, type PollResult } from "@/lib/polls";
+import { sendQueuedAlertsSoon } from "@/lib/pushServer";
 import { createClient } from "@/lib/supabase/server";
 
 const MSG_COLUMNS = "id, org, dm_member, author_id, author_name, author_role, body, created_at, attachments";
@@ -31,6 +32,7 @@ export async function createPoll(key: string, raw: { question: unknown; options:
     p_anonymous: draft.value.anonymous,
   });
   if (error || !id) return { ok: false, error: friendly(error?.message) };
+  sendQueuedAlertsSoon();
 
   const { data: poll } = await supabase.from("chat_polls").select(POLL_COLUMNS).eq("id", id).single<Poll>();
   if (!poll) return { ok: false, error: "The poll was made but couldn't be loaded. Refresh the page." };

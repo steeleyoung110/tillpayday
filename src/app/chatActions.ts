@@ -12,6 +12,7 @@ import { appUrl } from "@/lib/appUrl";
 import { MESSAGE_MAX, channelColumns, channelKey, parseChannel, type ChatMessage } from "@/lib/chat";
 import { sendEmail } from "@/lib/email";
 import { MEDIA_BUCKET, chatFolder, describeAttachments, parseAttachments, readAttachments } from "@/lib/media";
+import { sendQueuedAlertsSoon } from "@/lib/pushServer";
 import { createClient } from "@/lib/supabase/server";
 import { isTestAddress } from "@/lib/tickets";
 
@@ -49,6 +50,7 @@ export async function sendMessage(key: string, raw: string, rawAttachments?: unk
     .select(COLUMNS)
     .single<ChatMessage>();
   if (error || !data) return { ok: false, error: error?.message ?? "That didn't send. Try again." };
+  sendQueuedAlertsSoon();
 
   // Sending is reading: your own conversation isn't unread to you.
   await supabase.from("chat_reads").upsert({ user_id: user.id, channel: key, last_read_at: new Date().toISOString() });

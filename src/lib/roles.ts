@@ -47,7 +47,9 @@ export function isPublicPath(path: string): boolean {
     path.startsWith("/legal") ||
     path.startsWith("/join") ||
     path.startsWith("/welcome") ||
-    path.startsWith("/request-access")
+    path.startsWith("/request-access") ||
+    // The daily alert run has no login; it checks its own secret.
+    path === "/api/push/cron"
   );
 }
 

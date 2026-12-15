@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { signOut } from "@/app/actions";
 import { AppShell } from "@/components/AppShellServer";
 import { LegalFooter } from "@/components/LegalFooter";
+import { PhoneAlerts } from "@/components/PhoneAlerts";
+import { pushConfigured } from "@/lib/pushServer";
 import { ROLE_HEADER } from "@/lib/roles";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -41,6 +43,12 @@ export default async function SettingsPage() {
             </button>
           </form>
         </section>
+
+        <PhoneAlerts
+          publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""}
+          ready={pushConfigured()}
+          what={isOwner ? "Get a buzz for new messages, repair requests and replies, and deadline reminders." : "Get a buzz when a deadline is coming up or overdue."}
+        />
 
         {isOwner && (
           <Link

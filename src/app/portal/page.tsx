@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { PhoneAlerts } from "@/components/PhoneAlerts";
 import { PortalFrame } from "@/components/tickets/PortalFrame";
+import { pushConfigured } from "@/lib/pushServer";
 import { MetaChips } from "@/components/tickets/TicketBits";
 import { chatUnreadTotal } from "@/lib/chatData";
 import { portalSession } from "@/lib/portalSession";
@@ -73,6 +75,12 @@ export default async function PortalPage() {
             <span className="rounded-full bg-gold-400 px-2 text-xs font-bold leading-5 text-slate-950" aria-label={`${chatUnread} unread`}>{chatUnread > 99 ? "99+" : chatUnread}</span>
           )}
         </Link>
+
+        <PhoneAlerts
+          publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""}
+          ready={pushConfigured()}
+          what={shared ? "Get a buzz for new messages in your group chat, messages from the owner, and replies on your items." : "Get a buzz when the owner messages you or replies to a request."}
+        />
 
         <section className="space-y-3">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">{shared ? `Open items${org ? ` · ${org}` : ""}` : "Your open requests"}</h2>

@@ -59,7 +59,7 @@ export const PERSONAL_TABLES = [
   "net_worth_items", "net_worth_snapshots", "transfers", "whatif_items", "review_checkins",
   // account plumbing
   "admins", "announcements", "announcement_dismissals", "api_usage", "login_events",
-  "push_subscriptions", "shared_access", "suggestions",
+  "shared_access", "suggestions",
 ] as const;
 
 /** Tables added for multi-user Lodgebook, each with its own role-scoped RLS. */
@@ -70,6 +70,15 @@ export const TICKET_TABLES = ["tickets", "ticket_comments"] as const;
 
 /** Shared by role (13D): covered by rlsChat.test.ts. */
 export const CHAT_TABLES = ["chat_messages", "chat_reads", "chat_polls", "chat_poll_votes", "chat_poll_ballots", "chat_poll_tally"] as const;
+
+/** Server-only (0053): no policies and no grants at all. Covered by rlsPush.test.ts. */
+export const PRIVATE_TABLES = ["lodgebook_secrets", "push_outbox"] as const;
+
+/**
+ * Every role keeps its own phones here (0053), so a portal account may read
+ * its OWN rows. rlsPush.test.ts proves nobody reads anyone else's.
+ */
+export const OWN_DEVICE_TABLES = ["push_subscriptions"] as const;
 
 const ROLE_USERS = [
   { label: "tenant", email: USER_TENANT, role: "tenant", org: null },
@@ -284,9 +293,9 @@ describe.runIf(configured)("roles — portal accounts read none of the owner's d
       const { data, error } = await clients.get("tenant")!.rpc("rls_table_inventory");
       expect(error).toBeNull();
       const rows = data as { table_name: string; kind: string; rls_enabled: boolean }[];
-      const known = new Set<string>([...PERSONAL_TABLES, ...ROLE_TABLES, ...TICKET_TABLES, ...CHAT_TABLES]);
+      const known = new Set<string>([...PERSONAL_TABLES, ...ROLE_TABLES, ...TICKET_TABLES, ...CHAT_TABLES, ...PRIVATE_TABLES, ...OWN_DEVICE_TABLES]);
       const unclassified = rows.filter((r) => !known.has(r.table_name)).map((r) => r.table_name);
-      expect(unclassified, "add new tables to PERSONAL_TABLES, ROLE_TABLES, TICKET_TABLES or CHAT_TABLES (and test them)").toEqual([]);
+      expect(unclassified, "add new tables to PERSONAL_TABLES, ROLE_TABLES, TICKET_TABLES, CHAT_TABLES, PRIVATE_TABLES or OWN_DEVICE_TABLES (and test them)").toEqual([]);
       expect(rows.filter((r) => r.kind !== "table").map((r) => r.table_name)).toEqual([]);
       expect(rows.filter((r) => !r.rls_enabled).map((r) => r.table_name)).toEqual([]);
     });

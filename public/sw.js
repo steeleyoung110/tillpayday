@@ -7,7 +7,7 @@
  *  - hashed static assets (/_next/static) and icons: cache-first, since their
  *    URLs are content-addressed and immutable.
  */
-const CACHE = "lodgebook-v4";
+const CACHE = "lodgebook-v5";
 /** Last-seen HTML per screen, kept apart from immutable assets. */
 const PAGES = "lodgebook-pages-v1";
 const PRECACHE = ["/offline.html", "/icons/icon-192.png"];
@@ -48,6 +48,8 @@ self.addEventListener("push", (event) => {
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
       data: { url: data.url },
+      // One notification per conversation/request: a newer one replaces it.
+      ...(data.tag ? { tag: data.tag, renotify: true } : {}),
     }),
   );
 });

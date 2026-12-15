@@ -13,6 +13,7 @@ import { redirect } from "next/navigation";
 import { appUrl } from "@/lib/appUrl";
 import { sendEmail } from "@/lib/email";
 import { describeAttachments, parseAttachments, ticketFolder } from "@/lib/media";
+import { sendQueuedAlertsSoon } from "@/lib/pushServer";
 import { createClient } from "@/lib/supabase/server";
 import {
   buildAlert,
@@ -76,6 +77,7 @@ export async function createTicket(_prev: FormState, formData: FormData): Promis
     .select("*")
     .single<TicketRow>();
   if (error || !data) return { error: error?.message ?? "That didn't save — try again." };
+  sendQueuedAlertsSoon();
 
   await alert(ownerAlertAddress(), { kind: "new_ticket", ticket: data }, `/tickets/${data.id}`, user.email);
   revalidatePath("/portal");
@@ -119,6 +121,7 @@ export async function addComment(_prev: FormState, formData: FormData): Promise<
     .select("author_name, author_role")
     .single();
   if (error || !comment) return { error: error?.message ?? "That didn't send — try again." };
+  sendQueuedAlertsSoon();
 
   const pics = describeAttachments(atts.value);
   const event: AlertEvent = {
@@ -187,6 +190,7 @@ export async function setTicketStatus(formData: FormData): Promise<StatusRecipe 
     .insert({ ticket_id: id, kind: "status", body: statusChangeNote(status) })
     .select("id")
     .single();
+  sendQueuedAlertsSoon();
 
   const {
     data: { user },
