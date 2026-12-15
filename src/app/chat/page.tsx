@@ -54,7 +54,7 @@ export default async function ChatPage({ searchParams }: { searchParams: Promise
                   <p className="truncate text-xs text-slate-400">{current.channel.kind === "org" ? `${current.subtitle} · board & committee see this` : `${current.subtitle} · only the two of you`}</p>
                 </div>
               </header>
-              <ChatRoom key={current.key} channelKey={current.key} me={user.id} initial={messages} placeholder={`Message ${current.title}`} readOnly={current.readOnly} />
+              <ChatRoom key={current.key} channelKey={current.key} me={user.id} initial={messages} placeholder={`Message ${current.title}`} readOnly={current.readOnly} isOwner />
             </section>
           ) : (
             <p className="hidden self-start rounded-2xl border border-dashed border-slate-700 p-8 text-center text-sm text-slate-400 md:block">Pick a conversation.</p>

@@ -8,11 +8,14 @@
  */
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { deleteMessage, fetchSince, markRead, sendMessage } from "@/app/chatActions";
+import { createPoll, pollsFor } from "@/app/pollActions";
+import { PollCard, PollComposer } from "@/components/chat/PollCard";
 import { showToast } from "@/components/InstantAction";
 import { MediaGallery } from "@/components/media/MediaGallery";
 import { AttachButton, PickedPreview, useMediaPicker } from "@/components/media/MediaPicker";
 import { chatFolder, describeAttachments, readAttachments } from "@/lib/media";
 import { MESSAGE_MAX, channelColumns, mergeMessages, parseChannel, timeLabel, toViews, type ChatMessage } from "@/lib/chat";
+import type { Poll, PollDraft, PollResult } from "@/lib/polls";
 import { createClient } from "@/lib/supabase/client";
 
 const ROLE_TAG: Record<ChatMessage["author_role"], string> = { owner: "Owner", board: "Board", committee: "Committee", tenant: "Tenant" };
@@ -24,6 +27,7 @@ export function ChatRoom({
   initial,
   placeholder,
   readOnly = false,
+  isOwner = false,
 }: {
   channelKey: string;
   me: string;
@@ -31,7 +35,10 @@ export function ChatRoom({
   placeholder: string;
   /** Show the history only (a former member's thread). */
   readOnly?: boolean;
+  /** The owner can close anyone's poll. */
+  isOwner?: boolean;
 }) {
+  const isGroup = channelKey.startsWith("org:");
   const media = useMediaPicker();
   const [messages, setMessages] = useState(initial);
   const [draft, setDraft] = useState("");
@@ -40,6 +47,37 @@ export function ChatRoom({
   const [pending, start] = useTransition();
   const bottom = useRef<HTMLDivElement>(null);
   const latest = useRef<string | null>(initial.at(-1)?.created_at ?? null);
+  // Polls, keyed by the chat message they belong to; results by poll id.
+  const [polls, setPolls] = useState<Map<string, Poll>>(new Map());
+  const [results, setResults] = useState<Map<string, PollResult>>(new Map());
+  const [composingPoll, setComposingPoll] = useState(false);
+  const checked = useRef(new Set<string>());
+
+  const loadPolls = useCallback(async (messageIds: string[]) => {
+    if (!messageIds.length) return;
+    const { polls: ps, results: rs } = await pollsFor(messageIds);
+    if (ps.length) setPolls((prev) => new Map([...prev, ...ps.map((p) => [p.message_id, p] as const)]));
+    if (rs.length) setResults((prev) => new Map([...prev, ...rs.map((r) => [r.poll_id, r] as const)]));
+  }, []);
+  const pollsRef = useRef(polls);
+  useEffect(() => {
+    pollsRef.current = polls;
+  }, [polls]);
+  const refreshPoll = useCallback(
+    (pollId: string) => {
+      const p = [...pollsRef.current.values()].find((x) => x.id === pollId);
+      if (p) void loadPolls([p.message_id]);
+    },
+    [loadPolls],
+  );
+
+  // Look up polls for messages we haven't checked yet (group chats only).
+  useEffect(() => {
+    if (!isGroup) return;
+    const fresh = messages.map((m) => m.id).filter((id) => !checked.current.has(id));
+    fresh.forEach((id) => checked.current.add(id));
+    void loadPolls(fresh);
+  }, [messages, isGroup, loadPolls]);
 
   const add = useCallback((incoming: ChatMessage[]) => {
     if (!incoming.length) return;
@@ -71,7 +109,14 @@ export function ChatRoom({
         .on("postgres_changes", { event: "DELETE", schema: "public", table: "chat_messages" }, (p) => {
           const id = (p.old as { id?: string }).id;
           if (id) setMessages((prev) => prev.filter((m) => m.id !== id));
-        })
+        });
+      // A vote or close bumps the poll row; re-read its results.
+      if (cols.org)
+        sub = sub.on("postgres_changes", { event: "UPDATE", schema: "public", table: "chat_polls", filter: `org=eq.${cols.org}` }, (p) => {
+          const mid = (p.new as { message_id?: string }).message_id;
+          if (mid) void loadPolls([mid]);
+        });
+      sub = sub
         .subscribe((status) => setLive(status === "SUBSCRIBED"));
     });
     return () => {
@@ -79,16 +124,17 @@ export function ChatRoom({
       setLive(false);
       if (sub) void supabase.removeChannel(sub);
     };
-  }, [channelKey, add]);
+  }, [channelKey, add, loadPolls]);
 
   // Fallback polling while the live connection is down (and a slow safety net when it's up).
   useEffect(() => {
     const t = setInterval(() => {
       if (document.visibilityState !== "visible") return;
       void fetchSince(channelKey, latest.current).then(add);
+      if (!live && pollsRef.current.size) void loadPolls([...pollsRef.current.keys()]);
     }, live ? POLL_MS * 4 : POLL_MS);
     return () => clearInterval(t);
-  }, [channelKey, live, add]);
+  }, [channelKey, live, add, loadPolls]);
 
   // Keep the newest in view and mark the conversation read.
   const count = messages.length;
@@ -128,6 +174,29 @@ export function ChatRoom({
     });
   };
 
+  const postPoll = (d: PollDraft) => {
+    if (pending) return;
+    setError(null);
+    start(async () => {
+      const res = await createPoll(channelKey, d);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      const { message, poll } = res.value;
+      checked.current.add(message.id);
+      setPolls((prev) => new Map(prev).set(message.id, poll));
+      add([message]);
+      setComposingPoll(false);
+      void loadPolls([message.id]);
+      showToast("Poll posted", () => {
+        void deleteMessage(message.id).then((ok) => {
+          if (ok) setMessages((prev) => prev.filter((m) => m.id !== message.id));
+        });
+      });
+    });
+  };
+
   const views = toViews(messages, new Date());
 
   return (
@@ -154,7 +223,15 @@ export function ChatRoom({
                     <MediaGallery items={readAttachments(m.attachments)} align={mine ? "end" : "start"} />
                   </div>
                 )}
-                {m.body && (
+                {polls.has(m.id) ? (
+                  <PollCard
+                    poll={polls.get(m.id)!}
+                    result={results.get(polls.get(m.id)!.id)}
+                    mine={mine}
+                    canClose={!readOnly && (isOwner || polls.get(m.id)!.created_by === me)}
+                    onChanged={refreshPoll}
+                  />
+                ) : m.body && (
                   <p
                     className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-[15px] leading-snug ${
                       mine ? "rounded-br-md bg-emerald-600 text-white" : m.author_role === "owner" ? "rounded-bl-md bg-gold-400/15 text-cream ring-1 ring-gold-400/30" : "rounded-bl-md bg-slate-800 text-slate-100"
@@ -181,11 +258,24 @@ export function ChatRoom({
         }}
       >
         {error && <p className="mb-2 rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-300">{error}</p>}
+        {composingPoll && <PollComposer pending={pending} onCreate={postPoll} onCancel={() => setComposingPoll(false)} />}
         <div className="mb-2">
           <PickedPreview state={media} />
         </div>
         <div className="flex items-end gap-2">
           <AttachButton state={media} disabled={pending} />
+          {isGroup && (
+            <button
+              type="button"
+              onClick={() => setComposingPoll((v) => !v)}
+              disabled={pending}
+              aria-label="Make a poll"
+              aria-expanded={composingPoll}
+              className={`min-h-[44px] min-w-[44px] rounded-xl border text-lg transition disabled:opacity-50 ${composingPoll ? "border-emerald-400 bg-emerald-500/10" : "border-slate-700 bg-slate-900 hover:border-slate-500"}`}
+            >
+              📊
+            </button>
+          )}
           <label className="sr-only" htmlFor="chat-draft">Message</label>
           <textarea
             id="chat-draft"

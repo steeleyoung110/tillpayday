@@ -69,7 +69,7 @@ export const ROLE_TABLES = ["user_roles", "invites", "access_requests"] as const
 export const TICKET_TABLES = ["tickets", "ticket_comments"] as const;
 
 /** Shared by role (13D): covered by rlsChat.test.ts. */
-export const CHAT_TABLES = ["chat_messages", "chat_reads"] as const;
+export const CHAT_TABLES = ["chat_messages", "chat_reads", "chat_polls", "chat_poll_votes", "chat_poll_ballots", "chat_poll_tally"] as const;
 
 const ROLE_USERS = [
   { label: "tenant", email: USER_TENANT, role: "tenant", org: null },
