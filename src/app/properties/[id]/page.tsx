@@ -312,7 +312,12 @@ export default async function PropertyPage({
               return (
                 <li key={u.id} className="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-semibold text-white">{u.label}</p>
+                    <p className="flex items-center gap-3 font-semibold text-white">
+                      {u.label}
+                      <Link href={`/properties/${id}/units/${u.id}`} className="text-xs font-semibold text-emerald-300 hover:text-emerald-200">
+                        History →
+                      </Link>
+                    </p>
                     {u.rental_type === "short_term" ? (
                       <span className="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs font-semibold text-sky-300">
                         short-term · nightly stays
