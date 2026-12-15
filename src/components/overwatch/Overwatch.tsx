@@ -1,3 +1,4 @@
+import { deadlineState, type Deadline } from "@/lib/deadlines";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { currency } from "@/components/propertyPanels";
@@ -18,7 +19,7 @@ const TONE: Record<AlertTone, { bar: string; dot: string; label: string }> = {
   gold: { bar: "border-l-gold-400", dot: "bg-gold-400", label: "New" },
   teal: { bar: "border-l-teal-400", dot: "bg-teal-400", label: "Coming up" },
 };
-const ICON: Record<Alert["kind"], string> = { message: "💬", repair: "🔧", request: "📨", task: "⏰", rent: "💵", lease: "📄" };
+const ICON: Record<Alert["kind"], string> = { message: "💬", repair: "🔧", request: "📨", task: "⏰", rent: "💵", lease: "📄", deadline: "🗓️" };
 const SHOWN = 8;
 
 /** Any one source failing (offline, not migrated) must not take Overwatch down. */
@@ -43,7 +44,7 @@ export async function Overwatch({ data, rent }: { data: PortfolioData; rent: Ren
   } = await supabase.auth.getUser();
   const today = todayIn();
 
-  const [board, chats, tickets, stocks] = await Promise.all([
+  const [board, chats, tickets, stocks, deadlines] = await Promise.all([
     safe(getBoardData(), { sections: [], lines: [], tasks: [], schedules: [] }),
     isOwner ? safe(ownerChannels(supabase), []) : Promise.resolve([]),
     isOwner
@@ -59,6 +60,13 @@ export async function Overwatch({ data, rent }: { data: PortfolioData; rent: Ren
         )
       : Promise.resolve([]),
     safe(getStocksView().then(stocksSummary), null),
+    // Your own deadlines (RLS: own rows only). Empty before the table exists.
+    safe(
+      Promise.resolve(supabase.from("deadlines").select("id, title, category, due_date, done_at, remind_days").is("done_at", null).limit(500)).then(
+        (r) => (r.data ?? []) as Pick<Deadline, "id" | "title" | "category" | "due_date" | "done_at" | "remind_days">[],
+      ),
+      [],
+    ),
   ]);
 
   const lineOf = new Map(board.lines.map((l) => [l.id, l]));
@@ -87,7 +95,11 @@ export async function Overwatch({ data, rent }: { data: PortfolioData; rent: Ren
         return { id: l.id, propertyId: pid, property: propertyName.get(pid) ?? "Property", tenant: l.tenant_id ? (tenantName.get(l.tenant_id) ?? null) : null, end: l.end_date!, daysLeft: diffDays(today, l.end_date!) };
       }),
   };
+  input.deadlines = deadlines;
   const alerts = buildAlerts(input);
+  const dl = deadlines.map((d) => deadlineState(d, today).state);
+  const dlOverdue = dl.filter((x) => x === "overdue").length;
+  const dlSoon = dl.filter((x) => x === "today" || x === "soon").length;
   const p = pulse(input);
   const red = alerts.filter((a) => a.tone === "red").length;
 
@@ -117,6 +129,14 @@ export async function Overwatch({ data, rent }: { data: PortfolioData; rent: Ren
       value: String(p.overdueTasks + p.dueSoonTasks),
       note: p.overdueTasks ? `${p.overdueTasks} overdue · ${p.dueSoonTasks} due soon` : p.dueSoonTasks ? "due this week" : "nothing due this week",
       tone: p.overdueTasks ? "red" : p.dueSoonTasks ? "amber" : "ok",
+    },
+    {
+      href: "/deadlines",
+      icon: "🗓️",
+      label: "Deadlines",
+      value: String(dlOverdue + dlSoon),
+      note: dlOverdue ? `${dlOverdue} overdue · ${dlSoon} in 30 days` : dlSoon ? "in the next 30 days" : deadlines.length ? "nothing in 30 days" : "add insurance, licenses…",
+      tone: dlOverdue ? "red" : dlSoon ? "amber" : "ok",
     },
     {
       href: "/properties",

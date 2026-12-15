@@ -49,7 +49,7 @@ export const PERSONAL_TABLES = [
   // property era
   "properties", "units", "tenants", "leases", "rent_payments", "property_expenses",
   "mortgages", "mortgage_payments", "bookings", "ops_sections", "ops_lines", "ops_tasks",
-  "rent_schedules", "property_files",
+  "rent_schedules", "property_files", "deadlines",
   // stocks
   "stock_accounts", "stock_lots", "stock_dividends", "stock_account_values",
   "stock_dividend_info", "stock_positions", "stock_prices", "stock_settings",

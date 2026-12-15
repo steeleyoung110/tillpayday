@@ -4,10 +4,11 @@
  * board, rent, and leases. Pure: the page loads the data, this decides what
  * matters and in what order.
  */
+import { CATEGORY_LABELS, deadlineState, prettyDate, whenLabel, type Deadline } from "@/lib/deadlines";
 import { diffDays } from "@/lib/ops/board";
 
 export type AlertTone = "red" | "amber" | "gold" | "teal";
-export type AlertKind = "message" | "repair" | "request" | "task" | "rent" | "lease";
+export type AlertKind = "message" | "repair" | "request" | "task" | "rent" | "lease" | "deadline";
 
 export interface Alert {
   id: string;
@@ -70,6 +71,8 @@ export interface OverwatchInput {
   tasks: TaskInput[];
   rent: RentInput[];
   leaseEnds: LeaseEndInput[];
+  /** Your own tracked deadlines (insurance, licenses, inspections…). */
+  deadlines?: Pick<Deadline, "id" | "title" | "category" | "due_date" | "done_at" | "remind_days">[];
   /** Tasks due within this many days count as "due soon". */
   soonDays?: number;
   /** Leases ending within this many days get an alert. */
@@ -171,12 +174,28 @@ export function buildAlerts(input: OverwatchInput): Alert[] {
     });
   }
 
+  for (const d of input.deadlines ?? []) {
+    const { state, days } = deadlineState(d, today);
+    if (state === "done" || state === "later") continue;
+    const cat = CATEGORY_LABELS[d.category] ?? CATEGORY_LABELS.other;
+    out.push({
+      id: `deadline:${d.id}`,
+      kind: "deadline",
+      tone: state === "overdue" ? "red" : state === "warning" ? "teal" : "amber",
+      title: `${state === "overdue" ? "Overdue" : state === "today" ? "Due today" : `${cat.label} due`}: ${d.title}`,
+      detail: `${cat.icon} ${whenLabel(days)} · ${prettyDate(d.due_date)}`,
+      href: "/deadlines",
+      at: d.due_date,
+    });
+  }
+
   return out.sort((a, b) => {
     const t = TONE_RANK[a.tone] - TONE_RANK[b.tone];
     if (t) return t;
-    // Tasks, leases and rent: earliest/biggest first (ascending). Messages and requests: newest first.
-    const asc = a.kind === "task" || a.kind === "lease" || a.kind === "rent";
-    const bAsc = b.kind === "task" || b.kind === "lease" || b.kind === "rent";
+    // Tasks, leases, deadlines and rent: earliest/biggest first (ascending). Messages and requests: newest first.
+    const ascKinds = new Set<AlertKind>(["task", "lease", "rent", "deadline"]);
+    const asc = ascKinds.has(a.kind);
+    const bAsc = ascKinds.has(b.kind);
     if (asc && bAsc) return a.at.localeCompare(b.at);
     if (!asc && !bAsc) return b.at.localeCompare(a.at);
     return asc ? 1 : -1;

@@ -80,6 +80,23 @@ describe("buildAlerts", () => {
   });
 });
 
+describe("deadline alerts", () => {
+  const d = (id: string, due: string, over: object = {}) => ({ id, title: `T${id}`, category: "insurance" as const, due_date: due, done_at: null, remind_days: [60, 30, 7], ...over });
+  it("warns inside the reminder window, red when overdue, nothing far off or done", () => {
+    const a = buildAlerts({
+      ...base,
+      deadlines: [d("1", "2026-12-10"), d("2", "2026-12-18"), d("3", "2027-01-30"), d("4", "2027-06-01"), d("5", "2026-12-01", { done_at: "2026-12-01T00:00:00Z" }), d("6", "2026-12-14", { category: "tax" })],
+    });
+    expect(a.map((x) => [x.id, x.tone, x.title])).toEqual([
+      ["deadline:1", "red", "Overdue: T1"],
+      ["deadline:6", "amber", "Due today: T6"],
+      ["deadline:2", "amber", "Insurance due: T2"],
+      ["deadline:3", "teal", "Insurance due: T3"],
+    ]);
+    expect(a[0]).toMatchObject({ href: "/deadlines", kind: "deadline", detail: "🛡️ 4 days overdue · Dec 10, 2026" });
+  });
+});
+
 describe("pulse", () => {
   it("counts across every area", () => {
     const p = pulse({ ...base,
